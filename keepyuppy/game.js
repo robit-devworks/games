@@ -1342,7 +1342,7 @@ function openZukan() {
 $('zBtn').onclick = openZukan; $('zBtn2').onclick = openZukan; $('zClose').onclick = () => { $('zukan').hidden = true; };
 
 // ---- ランキング（オイコシタイと同じ作り・2026-12-16・本人）----
-// 公開サイト（robit-devworks.github.io）では Firebase（デストロイ碁と同じプロジェクトの keritai の下）。全員分は読まない：
+// 公開サイト（games.robit-devworks.com・前は robit-devworks.github.io）では Firebase（デストロイ碁と同じプロジェクトの keritai の下）。全員分は読まない：
 // 上位 100 人・自分のまわり・スコアごとの人数 hist で順位を出す。それ以外（claude.ai・手元）は、この端末の記録 5 つ
 // モードは 'normal' だけ（ハードは 2026-12-16 になくした・本人：やることが同じ）。ランダム（テスト用）は記録しない
 const RANK_MODES = ['normal'], TOP_N = 100, NEAR_N = 3;
@@ -1483,7 +1483,7 @@ function recordRank() {
 }
 
 // ---- シェア：結果の画像（1080×1350）と文 ----
-const SHARE_URL = 'https://robit-devworks.github.io/keepyuppy/?ref=share';   // ゲームの中の共有ボタンは ?ref=share
+const SHARE_URL = 'https://games.robit-devworks.com/keepyuppy/?ref=share';   // ゲームの中の共有ボタンは ?ref=share
 let shareImg = null;
 function makeShare() {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const k = c.getContext('2d');
@@ -1529,7 +1529,7 @@ function makeShare() {
   bs.forEach((id, i) => { const b = ZLIST.find((q) => q.id === id); if (b) k.drawImage(ballImg(b, sz * 2), x0 + i * gap - sz / 2, 1158 + (i % 2) * 6, sz, sz); });
   k.fillStyle = 'rgba(0,0,0,.45)'; k.fillRect(0, 1248, 1080, 102);
   fit(T('shareFoot'), 42, 1020); k.fillStyle = '#fff'; k.fillText(T('shareFoot'), 540, 1292);
-  k.fillStyle = '#ffe14d'; { const ft = 'robit-devworks.github.io/keepyuppy　' + T('tags'); fit(ft, 34, 1020); k.fillText(ft, 540, 1334); }
+  k.fillStyle = '#ffe14d'; { const ft = 'games.robit-devworks.com/keepyuppy　' + T('tags'); fit(ft, 34, 1020); k.fillText(ft, 540, 1334); }
   return c;
 }
 const shareText = () => T('shareText', T('gameName'), S.n, S.score, S.bestStreak) + '\n' + (lastRank ? T('rankLine', lastRank.mine, lastRank.total) + '\n' : '') + $('oW').textContent + '\n' + T('titleL', TT(S.n)) + '\n' + (SHARE_URL ? SHARE_URL + '\n' : '') + T('tags');
