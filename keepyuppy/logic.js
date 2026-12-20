@@ -274,7 +274,7 @@
       return; }
     p.t -= dt; if (p.t <= 0) { s.pw = null; s.pwEnd = 1; }
   }
-  const BOOM_A = 95;                                       // ブーメラン：輪をえがく横の大きさ（はしをけるほど速く回り、大きく回る：真ん中 0.65 倍〜はし 1.75 倍・2026-12-18・本人）
+  const BOOM_A = 95;                                       // ブーメラン：輪をえがく横の大きさ（はしをけるほど速く回り、大きく回る：真ん中 0.65 倍〜はし 1.1 倍。前ははし 1.75 倍で、外れたときがむずかしすぎた・2026-12-20・本人）
   const REACH_MIN = 34;                                   // 小さいボールでも当たりはこれより狭くしない
   const TAP_P = 0.45, HOLD_ANY = 0.1;                                      // タップしたときの強さ（ふつう）
   function powerOf(sec) { return Math.max(0, Math.min(1, (sec - HOLD.min) / (HOLD.full - HOLD.min))); }
@@ -298,7 +298,7 @@
     }
     if (b.boomer) {                                        // ブーメラン：右側をけると反時計回り（右へ出て上を回り左から）、左側をけると時計回りで、けった所へもどる（2026-12-18・本人）
       const dir = off > 0.15 ? 1 : off < -0.15 ? -1 : (s.x < W / 2 ? 1 : -1), room = dir > 0 ? W - r - 4 - s.x : s.x - r - 4;
-      s.bx0 = s.x; s.bt = 0; s.bT = 2 * -s.vy / gravity(pn(s), b); s.bA = dir * Math.max(0, Math.min(BOOM_A * (0.65 + Math.abs(off) * 1.1), room)); s.spin = 26 * dir;
+      s.bx0 = s.x; s.bt = 0; s.bT = 2 * -s.vy / gravity(pn(s), b); s.bA = dir * Math.max(0, Math.min(BOOM_A * (0.65 + Math.abs(off) * 0.45), room)); s.spin = 26 * dir;
     }
     if (b.odd) s.vy *= 0.8 + rnd(s.seed * 3.9 + s.n * 5.1) * 0.35;   // ラグビー：高さもばらばら（空中でのボヨンは 2026-12-18 にやめた・本人）
     if (b.aim) s.vx = perfect ? 0 : -off * 380 * b.aim;     // ラグビー：ど真ん中ならまっすぐ上、ずれた分だけ大きく横へ
