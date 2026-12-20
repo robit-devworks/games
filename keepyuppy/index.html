@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>リフティングの達人</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#081325">
+<meta name="apple-mobile-web-app-title" content="リフティングの達人">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="ケリタイ！は、けったボールが集まるボールずかんと結果のシェアもある、落ちてくるサッカーボールをタップしてけり上げ、何回続けられるかを競うリフティングゲーム。夜のスタジアムの芝生の上で、ボールのはしをけると横へ流れ、タップでけり、先に長押しでためて離すと強くける。空中のコインやスター、激レアの UFO に当てると得点。10 回ごとにスイカ・ねこ・おじさん・ニワトリ・スマホ・トイレットペーパー・ばくだんなど 24 種類に変わり、1 周の最後は地球や土星などの惑星、風も吹く。keepy-uppy, soccer juggling, one-tap arcade game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:linear-gradient(#081325 50%,#245f2c 50%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:'DotGothic16',system-ui,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center}
+#wrap{position:relative}
+canvas{display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px;background:rgba(6,14,28,.55)}
+.ov[hidden]{display:none}
+#zPrac{width:100%}
+.staff{font-size:12px;margin-top:6px;color:#e8eef6;opacity:.85}
+h1{margin:0;font-size:37px;line-height:1.15;white-space:nowrap;color:#ffe14d;padding:8px 10px 10px;border-radius:12px;background:rgba(11,26,46,.55);text-shadow:-3px 0px 0 #0b1a2e,3px 0px 0 #0b1a2e,0px -3px 0 #0b1a2e,0px 3px 0 #0b1a2e,-3px -3px 0 #0b1a2e,3px -3px 0 #0b1a2e,-3px 3px 0 #0b1a2e,3px 3px 0 #0b1a2e,4px 5px 0 #d8452b}
+h1 .en{display:block;font-size:22px;margin-top:4px;letter-spacing:1px;color:#fff;text-shadow:-2px 0px 0 #0b1a2e,2px 0px 0 #0b1a2e,0px -2px 0 #0b1a2e,0px 2px 0 #0b1a2e,-2px -2px 0 #0b1a2e,2px -2px 0 #0b1a2e,-2px 2px 0 #0b1a2e,2px 2px 0 #0b1a2e,2px 3px 0 #d8452b}
+.sub{font-size:17px;opacity:.95;line-height:1.6}
+.big{font-size:84px;line-height:1;color:#ffe14d;text-shadow:4px 4px 0 #d8452b}
+.ttl{font-size:22px;background:#fff;color:#0b1a2e;padding:4px 14px;border-radius:4px}
+.best{font-size:16px;opacity:.9}
+.new{color:#7dff9b}
+button{font:inherit;font-size:22px;color:#0b1a2e;background:#ffe14d;border:0;border-radius:6px;padding:12px 30px;box-shadow:0 5px 0 #b8901a;cursor:pointer;min-height:48px}
+button.sec{font-size:16px;padding:8px 20px;background:#fff;box-shadow:0 4px 0 #9aa;min-height:44px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b8901a}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.menu{display:flex;flex-direction:column;gap:12px;width:264px;margin-top:6px}
+.menu button{width:100%;padding-left:0;padding-right:0;white-space:nowrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.how{font-size:13px;opacity:.85;line-height:1.75;margin-top:10px;background:rgba(0,0,0,.35);border-radius:6px;padding:8px 12px;width:264px}
+.blink{animation:bl 1.1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#zukan{justify-content:flex-start;background:rgba(6,14,28,.94);overflow-y:auto;padding:16px 10px}
+#zukan>*{flex-shrink:0}
+#zGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}
+.zc{font-size:9px;line-height:1.15;padding:3px 1px;word-break:break-all;min-height:0;background:#1d3d5e;color:#fff;box-shadow:0 3px 0 #0b1a2e;display:flex;flex-direction:column;align-items:center;gap:2px}
+.zc canvas{display:block}
+.zc.no{background:#2a3446;color:#8aa}
+#zInfo{font-size:13px;line-height:1.5;min-height:4.6em;background:#fff;color:#0b1a2e;border-radius:6px;padding:6px 10px;width:100%}
+#over{gap:7px}
+#fsBtn{position:absolute;top:10px;left:10px;font:inherit;font-size:13px;padding:4px 10px;min-height:0;border-radius:6px;border:0;background:rgba(255,255,255,.9);color:#0b1a2e;box-shadow:none;width:auto}
+#fsTip{position:absolute;top:46px;left:10px;right:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:rgba(11,26,46,.92);color:#fff;line-height:1.5}
+#langL{position:absolute;top:6px;right:10px;font-size:12px;color:#fff;text-shadow:1px 1px 0 #0b1a2e;letter-spacing:1px}
+#langSel{position:absolute;top:24px;right:10px;font:inherit;font-size:13px;padding:4px 6px;border-radius:6px;border:0;background:rgba(255,255,255,.9);color:#0b1a2e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:264px}
+.grid2 button{width:100%;padding:8px 0;white-space:nowrap}
+#rank{justify-content:flex-start;background:#081325;padding:16px 12px;gap:8px}
+#rank>*{flex-shrink:0}
+#rList,#rNear ol{list-style:none;margin:0;padding:0;width:100%;max-width:330px;font-size:14px;text-align:left}
+#rList{max-height:44%;overflow-y:auto;flex-shrink:1;background:rgba(255,255,255,.06);border-radius:6px;padding:4px}
+#rank li{display:grid;grid-template-columns:3.4em 1fr 4.6em 3.6em;gap:4px;padding:3px 6px;border-radius:4px;opacity:.9}
+#rank li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rank li b{color:#ffe14d;text-align:right}
+#rank li .c{text-align:right;opacity:.75}
+#rank li.me{background:rgba(255,225,77,.22);opacity:1}
+#rank li.empty{display:block;text-align:center;opacity:.7}
+#rNear{width:100%;max-width:330px}
+.nearHead{font-size:12px;opacity:.7;text-align:center}
+.note{font-size:12px;opacity:.75}
+.note.err{color:#ff8a7a;opacity:1}
+.nameRow{display:flex;gap:6px;align-items:center}
+.nameRow input{width:10em;font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;border:2px solid #9aa;background:#fff;color:#0b1a2e}
+.nameRow button{padding:8px 12px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <button id="toTitle" class="sec" hidden data-t="toTitle" style="position:absolute;left:6px;top:3px;font-size:12px;padding:2px 10px;min-height:28px;width:auto">↩ タイトルへ</button>
+  <button id="retry" class="sec" hidden data-t="retry" style="position:absolute;right:6px;top:3px;font-size:12px;padding:2px 10px;min-height:28px;width:auto">↻ やりなおす</button>
+  <button id="quit" class="sec" hidden style="position:absolute;left:8px;top:8px;font-size:13px;padding:4px 12px;min-height:36px">✕ やめる</button>
+  <div class="ov" id="title">
+    <label id="langL" for="langSel">🌐 Language</label>
+    <select id="langSel" aria-label="Language"></select>
+    <button id="fsBtn" data-t="fsOn">⛶ 全画面</button>
+    <div id="fsTip" hidden data-t="fsIos"></div>
+    <h1>リフティングの達人<span class="en">～KEEPY-UPPY MASTER～</span></h1>
+    <div class="sub" data-th="subtitle">落ちてくるボールを<br>タップor長押しでけり上げろ</div>
+    <div class="best" id="tBest"></div>
+    <div class="menu">
+      <button id="start" data-t="kickoff">キックオフ</button>
+      <div class="row2"><button id="rBtn" class="sec" data-t="rankBtn">🏆 ランキング</button><button id="zBtn" class="sec" data-t="zukanBtn">📖 ずかん</button></div>
+      <div id="testRow" style="display:none"><button id="rnd" class="sec" data-t="randomBtn">🎲 ランダム（テスト用）</button> <span style="display:flex;gap:6px;align-items:center;width:100%"><select id="pickSel" aria-label="ball" style="font:inherit;font-size:14px;padding:4px;border-radius:6px;flex:1;min-width:0"></select><button id="pickGo" class="sec" data-t="pickBtn" style="width:auto;flex:none">▶ このボールで（テスト用）</button></span> <button id="pwT" class="sec" data-t="pwBtn">⚡ 必殺技（テスト用）</button></div>
+    </div>
+    <div class="how" data-th="how">タップでける・長押しで強くける<br>けれるのは線より下だけ</div>
+  </div>
+  <div class="ov" id="over" hidden>
+    <div class="sub" data-t="lifting">リフティング</div>
+    <div class="big" id="oN">0</div>
+    <div class="sub" data-t="unit">回</div>
+    <div class="best" id="oL"></div>
+    <div class="ttl" style="background:#ffe14d"><span data-t="scoreL">スコア</span> <span id="oS">0</span></div>
+    <div class="sub" id="oW"></div>
+    <div class="ttl" id="oT"></div>
+    <div class="best" id="oB"></div>
+    <div class="best" id="oZ"></div>
+    <div class="best" id="oR"></div>
+    <button id="again" data-t="again">もう一回</button>
+    <div class="grid2"><button id="share" class="sec" data-t="share">📤 シェア</button><button id="rBtn2" class="sec" data-t="rankBtn">🏆 ランキング</button><button id="zBtn2" class="sec" data-t="zukanBtn">📖 ずかん</button><button id="back" class="sec" data-t="back">タイトルへ</button></div>
+  </div>
+  <div class="ov" id="rank" hidden>
+    <div style="font-size:24px;color:#ffe14d" data-t="rankBtn">🏆 ランキング</div>
+    <div class="best" id="rSum"></div>
+    <ol id="rList"></ol>
+    <div id="rNear"></div>
+    <div class="note" id="rNote"></div>
+    <div class="nameRow"><input id="pname" maxlength="10" placeholder="名なし" data-tp="noname" autocomplete="off" enterkeyhint="done"><button id="nameSave" class="sec" data-t="saveName">名前を保存</button></div>
+    <div class="note err" id="nameErr" hidden data-t="nameErr">その名前は使えません。ちがう名前にしてね</div>
+    <button id="rClose" class="sec" data-t="close">とじる</button>
+  </div>
+  <div class="ov" id="shBox" hidden style="background:#060e1c">
+    <img id="shImg" alt="" style="max-width:100%;max-height:68vh;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.5)">
+    <button id="shGo" data-t="shareGo">📤 シェアする</button>
+    <button id="shClose" class="sec" data-t="close">とじる</button>
+  </div>
+  <div class="ov" id="zukan" hidden>
+    <div style="font-size:24px;color:#ffe14d" data-t="zukanH">📖 ボールずかん</div>
+    <div class="best" id="zCnt"></div>
+    <div id="zInfo"></div>
+    <button id="zPrac" class="sec" hidden></button>
+    <div id="zGrid"></div>
+    <button id="zClose" class="sec" data-t="close">とじる</button>
+  </div>
+</div>
+<script src="lang.js?v=20261220185041"></script>
+<script src="logic.js?v=20261220185041"></script>
+<script src="game.js?v=20261220185041"></script>
+</body>
+</html>
