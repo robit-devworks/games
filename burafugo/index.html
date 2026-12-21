@@ -192,6 +192,16 @@ button{font:inherit;border:0;border-radius:12px;cursor:pointer}
 .res tr.me td{color:#ffd34d;font-weight:700}
 .res h3{font-size:14px;margin:10px 0 2px;color:#ffd34d}
 </style>
+<script>
+  // 数える：GoatCounter（https://burafugo.goatcounter.com・2026-12-21・本人）。公開サイトだけ。開発者・テスターの端末は数えない。Cookie なし・個人は分からない
+  (function () {
+    if (location.hostname !== 'games.robit-devworks.com') return;
+    try { if (localStorage.getItem('destroy-go-dev') === '1' || localStorage.getItem('destroy-go-tester') === '1' || /[?&](tester=1|test)\b/.test(location.search)) { localStorage.setItem('skipgc', 't'); return; } } catch (e) {}
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.setAttribute('data-goatcounter', 'https://burafugo.goatcounter.com/count');
+    document.head.appendChild(s);
+  })();
+</script>
 </head>
 <body>
 <div id="app">
@@ -268,8 +278,8 @@ button{font:inherit;border:0;border-radius:12px;cursor:pointer}
     <div class="subBtns"><button class="sub" id="optBtn">⚙ ルール設定</button><button class="sub" id="ruleBtn">ルールを見る</button></div>
   </div>
 </div>
-<script src="logic.js?v=20261221155022"></script>
-<script src="online.js?v=20261221155022"></script>
-<script src="game.js?v=20261221155022"></script>
+<script src="logic.js?v=20261221161828"></script>
+<script src="online.js?v=20261221161828"></script>
+<script src="game.js?v=20261221161828"></script>
 </body>
 </html>

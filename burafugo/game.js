@@ -128,8 +128,16 @@ function cardEl(c, opt = {}) {
   return d;
 }
 
+// 遊んだ回数と人数を数える（Firebase の stats/{ゲーム}：p＝回数・u＝はじめて遊んだ端末の数。ROBIT のサイトに出す・2026-12-21・本人）。公開サイトだけ・開発者とテスターの端末は数えない
+const playCount = (g) => { try {
+  if (!/(^|\.)robit-devworks\.(com|github\.io)$/.test(location.hostname) || localStorage.getItem('skipgc') === 't' || localStorage.getItem('destroy-go-dev') === '1' || localStorage.getItem('destroy-go-tester') === '1') return;
+  const U = 'https://destroy-go-default-rtdb.asia-southeast1.firebasedatabase.app/stats/' + g + '/', inc = JSON.stringify({ '.sv': { increment: 1 } });
+  const put = (k) => fetch(U + k + '.json', { method: 'PUT', body: inc, keepalive: true }).catch(() => {});
+  put('p'); const k = 'robit-played-' + g; if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); put('u'); }
+} catch (e) {} };
 function start() {
   clearTimers(); chalEnd();
+  playCount('burafugo');
   const np = ON ? ON.np : NP;
   g = BF.newGame({ np, seed: (Math.random() * 2 ** 31) | 0, rule: ruleNow(), human: ON ? ON.humans : AUTO ? -1 : 0, ev: true, bots: [BF.BASE, ...Array.from({ length: np - 1 }, (_, i) => PERS[i % 3])] });
   if (AUTO) g.human = 0; // 指摘・押しつけは画面と同じ流れで、手だけボット
