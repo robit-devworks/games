@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ブラフ豪</title>
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123d2a">
+<meta name="claude:search" content="大富豪のカードを 1 枚だけ伏せて出せるトランプゲーム。あなたと CPU（3〜8 人・フレンドマッチもあり）で遊び、伏せたカードがうそだと思ったら 5 秒以内に「うそ！」を押して指摘する。緑のテーブルにトランプのカードが並ぶスマホ向けの画面。ブラフ・ダウト・大富豪（大貧民）に近いカードゲーム。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#123d2a;color:#f4efe2;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 40%,#1d5c40 0%,#123d2a 70%)}
+button{font:inherit;border:0;border-radius:12px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 0;font-size:13px;opacity:.85}
+.top b{font-size:15px;letter-spacing:.05em}
+.top .r{display:flex;gap:6px}
+.chip{background:#0006;border-radius:999px;padding:3px 10px}
+.chip.rev{background:#b8323c;color:#fff;font-weight:700}
+.icon{background:#0005;color:#f4efe2;width:30px;height:30px;border-radius:50%;font-weight:700}
+.opps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 8px 0}
+.opp{background:#0004;border:2px solid transparent;border-radius:12px;padding:6px 4px;text-align:center;position:relative;min-height:74px}
+.opp.turn{border-color:#ffd34d;box-shadow:0 0 12px #ffd34d66}
+.opp.out{opacity:.5}
+.opp .nm{font-size:13px;font-weight:700}
+.opp .ct{font-size:12px;opacity:.85;margin-top:2px}
+.opp .mini{display:flex;justify-content:center;margin-top:4px;height:18px}
+.opp .mini i{display:block;width:10px;height:16px;margin-left:-4px;border-radius:2px;background:linear-gradient(135deg,#5a2a86,#2d1450);border:1px solid #c9a6ff88}
+.opp .tag{position:absolute;top:-6px;right:-4px;font-size:11px;background:#333;border-radius:8px;padding:1px 6px}
+.opp .tag.pass{background:#555}.opp .tag.win{background:#c99a12;color:#000}
+.bub{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#222;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:3;animation:pop .25s}
+.bub.red{background:#e2394a;color:#fff}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+.mid{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;padding:10px 8px 4px}
+.claim{font-size:14px;opacity:.9;min-height:20px;text-align:center}
+.claim b{font-size:20px;color:#ffd34d}
+.field{position:relative;display:flex;gap:8px;justify-content:center;min-height:104px;align-items:center;perspective:600px}
+.empty{opacity:.45;font-size:13px}
+.log{width:100%;font-size:12px;line-height:1.5;background:#0003;border-radius:10px;padding:5px 8px;height:58px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.log div{opacity:.6}.log div:last-child{opacity:1}
+.card{width:58px;height:84px;border-radius:8px;background:linear-gradient(160deg,#fffdf7,#efe8d6);color:#1c1c1c;font-weight:800;box-shadow:0 1px 0 #fff inset,0 3px 6px #0007;position:relative;flex:none;transition:transform .16s cubic-bezier(.3,1.6,.5,1),box-shadow .16s;border:1px solid #0002}
+.card .ix{position:absolute;top:4px;left:5px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.card .ix b{font-size:19px;letter-spacing:-.04em}.card .ix i{font-style:normal;font-size:13px;margin-top:1px}
+.card .pip{position:absolute;right:6px;bottom:4px;font-size:28px;line-height:1;opacity:.9}
+.card.red{color:#c8202f}
+.card.back{background:radial-gradient(circle at 50% 50%,#7a3db8 0 16%,transparent 17%),repeating-linear-gradient(45deg,#4b2275 0 5px,#5a2b8c 5px 10px);border:2px solid #d8bfff;color:#fff;box-shadow:0 0 0 2px #2d1450 inset,0 3px 6px #0007}
+.card.back .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;text-shadow:0 2px 0 #2d1450}
+.card.in{animation:cin .32s cubic-bezier(.2,1.4,.5,1) both}
+@keyframes cin{from{transform:translateY(-46px) scale(.7) rotate(-8deg);opacity:0}}
+.card.flip{animation:cflip .5s ease both}
+@keyframes cflip{0%{transform:rotateY(90deg) scale(1.1)}60%{transform:rotateY(0) scale(1.15)}100%{transform:none}}
+.card.bad{box-shadow:0 0 0 3px #ff4d5e,0 0 18px #ff4d5e}
+.card.good{box-shadow:0 0 0 3px #4dff8a,0 0 18px #4dff8a99}
+.card .lbl{position:absolute;bottom:-17px;left:0;right:0;font-size:10px;font-weight:700;color:#ffd34d;text-align:center}
+.me{background:#0006;border-radius:18px 18px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:2px solid transparent;transition:border-color .3s,box-shadow .3s}
+.me.turn{border-top-color:#ffd34d;box-shadow:0 -6px 22px #ffd34d40}
+.meTop{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:0 4px 4px}
+.meTop .nm{font-weight:700}
+.meTop.turn .nm{color:#ffd34d}
+.hand{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:86px;padding-top:14px}
+.hand .row{display:flex;justify-content:center}
+.hand .card{width:50px;height:72px;cursor:pointer;touch-action:none}
+.hand .card .ix b{font-size:17px}.hand .card .pip{font-size:22px}
+.hand .card:active{filter:brightness(.93)}
+.hand .card.up{transform:translateY(-14px);box-shadow:0 0 0 3px #ffd34d,0 8px 14px #0008;z-index:2}
+.hand .card.hid{transform:translateY(-14px) rotate(-3deg);background:repeating-linear-gradient(45deg,#4b2275 0 5px,#5a2b8c 5px 10px);color:#fff;box-shadow:0 0 0 3px #c9a6ff,0 8px 14px #0008;z-index:2}
+.hand .card.hid .pip{opacity:.35}
+.hand .card.hid::after{content:"伏";position:absolute;top:-9px;right:-6px;background:#c9a6ff;color:#2d1450;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center}
+.hand .card.pick{box-shadow:0 0 0 3px #ff8a4d,0 8px 14px #0008;transform:translateY(-14px);z-index:2}
+.hint{font-size:12px;text-align:center;min-height:18px;opacity:.9;margin-top:4px}
+.hint.err{color:#ff9aa4}
+.ranks[hidden]{display:none}
+.ranks{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}
+.ranks button{background:#fff2;color:#fff;padding:5px 8px;font-size:13px;min-width:34px}
+.ranks button.on{background:#ffd34d;color:#000;font-weight:700}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btns button{flex:1;padding:13px 6px;font-size:15px;font-weight:800;background:linear-gradient(#ffe07a,#f2bf2a);color:#2a2000;box-shadow:0 4px 0 #a77d0c;transition:transform .08s,box-shadow .08s}
+.btns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #a77d0c}
+.btns button.sub{background:#ffffff2a;color:#fff;flex:.45;box-shadow:0 4px 0 #0005}
+.btns button:disabled{opacity:.35;box-shadow:none}
+#chalBar{position:absolute;left:0;right:0;top:46%;display:none;flex-direction:column;align-items:center;gap:6px;z-index:10;pointer-events:none}
+#chalBar.on{display:flex}
+#chalBtn{pointer-events:auto;background:#e2394a;color:#fff;font-size:28px;font-weight:900;padding:14px 44px;border-radius:999px;box-shadow:0 6px 0 #8c1522,0 0 24px #e2394aaa;animation:beat .6s infinite alternate}
+#chalBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #8c1522}
+@keyframes beat{to{transform:scale(1.06)}}
+#chalWait{background:#000a;padding:8px 16px;border-radius:999px;font-size:14px}
+.tbar{width:200px;height:6px;background:#0007;border-radius:3px;overflow:hidden}
+.tbar i{display:block;height:100%;background:#ffd34d;width:100%}
+#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#0b1a12f2;border:2px solid #ffd34d55;border-radius:16px;padding:14px 18px;text-align:center;z-index:20;display:none;min-width:240px;max-width:90%}
+#toast.on{display:block;animation:pop2 .25s}
+#toast .big{font-size:26px;font-weight:900;margin-bottom:4px}
+#toast .big.red{color:#ff5a6a}#toast .big.gold{color:#ffd34d}
+#toast .tcards{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.hand .card.got{box-shadow:0 0 0 3px #4dd0ff,0 3px 6px #0007}
+.hand .card.got.up,.hand .card.got.hid{box-shadow:0 0 0 3px #ffd34d,0 8px 14px #0008}
+.hand .card .lbl{bottom:auto;top:auto;bottom:3px;left:3px;right:auto;color:#062a3a;background:#4dd0ff;border-radius:6px;padding:1px 3px;font-size:9px;line-height:1.2}
+@keyframes pop2{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+.sheet{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.sheet.on{display:flex}
+.box{background:#1b2a22;border:2px solid #ffd34d55;border-radius:16px;padding:16px;max-height:100%;overflow:auto;width:100%;max-width:420px}
+.box h2{margin:0 0 8px;font-size:20px;color:#ffd34d}
+.box h3{margin:12px 0 4px;font-size:15px}
+.box p,.box li{font-size:13px;line-height:1.6;margin:2px 0}
+.box ul{padding-left:18px;margin:4px 0}
+.box button{width:100%;margin-top:12px;padding:12px;font-weight:700;background:#ffd34d;color:#2a2000;font-size:16px}
+.res{font-size:16px;line-height:2}
+.res .me{background:none;padding:0;color:#ffd34d;font-weight:700}
+#title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%,#2a7a55,#0d2d1f);padding:24px;text-align:center}
+#title h1{font-size:44px;margin:0;letter-spacing:.06em;text-shadow:0 4px 0 #0008}
+#title h1 small{display:block;font-size:14px;letter-spacing:.1em;opacity:.8;margin-top:4px}
+#title p{font-size:14px;line-height:1.7;margin:0;opacity:.9}
+#title button{padding:14px 40px;font-size:18px;font-weight:800;background:#ffd34d;color:#2a2000}
+#title button.sub{background:#fff2;color:#fff;font-size:14px;padding:10px 24px}
+.cards3{display:flex;gap:6px}
+.rvSw{white-space:nowrap;display:flex;align-items:center;gap:0;background:#0005;border-radius:999px;padding:3px;font-size:13px;margin-top:10px;justify-content:center}
+.rvSw span{padding:0 10px;opacity:.85}
+.rvSw button{width:auto!important;margin:0!important;padding:7px 14px!important;font-size:13px!important;background:transparent!important;color:#f4efe2!important;border-radius:999px;box-shadow:none!important;font-weight:700}
+.ldSw{margin-top:6px}
+.rvSw button.on{background:#ffd34d!important;color:#2a2000!important}
+
+#fx{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.spark{position:absolute;border-radius:50%;box-shadow:0 0 6px currentColor}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:24;opacity:0}
+#flash.on{animation:flash .45s ease-out}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+#app.shake{animation:shk .28s}
+#app.shake2{animation:shk2 .5s}
+@keyframes shk{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+@keyframes shk2{10%{transform:translate(-9px,4px) rotate(-1deg)}25%{transform:translate(8px,-5px) rotate(1deg)}40%{transform:translate(-7px,3px)}55%{transform:translate(6px,-2px)}70%{transform:translate(-3px,2px)}85%{transform:translate(2px,-1px)}}
+#stamp{position:absolute;left:50%;top:36%;white-space:nowrap;transform:translate(-50%,-50%);z-index:26;pointer-events:none;text-align:center;opacity:0}
+#stamp b{display:block;font-size:64px;font-weight:900;letter-spacing:.04em;line-height:1;text-shadow:0 3px 12px #000c}
+#stamp small{display:block;margin-top:6px;font-size:14px;font-weight:700;background:#000a;border-radius:999px;padding:3px 12px;display:inline-block}
+#stamp.on{animation:stampIn 1.3s ease both}
+@keyframes stampIn{0%{transform:translate(-50%,-50%) scale(1.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%);opacity:0}}
+#stamp.bluff b{font-size:64px;color:#ffd34d}
+#stamp.busted b{color:#ff4d5e}
+#stamp.real b{color:#4dff8a;font-size:52px}
+#stamp.eight b,#stamp.rev b{color:#ffd34d}
+#stamp.win b{color:#ffd34d;filter:drop-shadow(0 0 12px #ffd34d)}
+.opp.hit{animation:hit .35s}
+@keyframes hit{40%{transform:scale(1.07)}}
+.card.sus{animation:sus 1s ease-in-out infinite}
+@keyframes sus{50%{transform:translateY(-4px) rotate(2deg);box-shadow:0 0 0 2px #2d1450 inset,0 0 16px #c9a6ff}}
+#playBtn.ready{animation:rdy 1.2s ease-in-out infinite}
+@keyframes rdy{50%{box-shadow:0 4px 0 #a77d0c,0 0 18px #ffd34d}}
+#chalBtn.hurry{animation:beat .25s infinite alternate}
+#showBtn{position:absolute;right:10px;bottom:8px;z-index:5;background:linear-gradient(#ffe07a,#f2bf2a);color:#2a2000;font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;box-shadow:0 4px 0 #a77d0c,0 0 16px #ffd34d88;white-space:nowrap;animation:popb .3s}
+@keyframes popb{from{transform:scale(.6);opacity:0}}
+#showBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #a77d0c}
+.bub.gold{background:#ffd34d;color:#2a1200}
+.opps.many{grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px 0}
+.opps.many .opp{min-height:50px;padding:3px 2px;border-radius:10px}
+.opps.many .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opps.many .ct{font-size:10px;margin-top:0}
+.opps.many .mini{height:11px;margin-top:2px}
+.opps.many .mini i{width:7px;height:10px;margin-left:-3px}
+.opp .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npSw button{padding:7px 11px!important}
+#title .mBtns{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+#fm{z-index:50}
+.card.bell{background:linear-gradient(160deg,#fff4c9,#f0c24b);color:#7a4a00;border:2px solid #b57d12}
+.card.bell .ix b{font-size:12px}
+#fm input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:0;background:#fff;color:#222;margin-top:4px}
+#fm .row2{display:flex;gap:6px;align-items:center}
+#fm .row2 input{flex:1}
+#fm .row2 button{width:auto;margin-top:4px;padding:10px 16px}
+#fm .code{font-size:44px;font-weight:900;letter-spacing:.2em;text-align:center;color:#ffd34d;margin:4px 0}
+#fm .mem{font-size:14px;line-height:1.9;background:#0004;border-radius:10px;padding:6px 10px;margin-top:6px}
+#fm .msg{font-size:13px;color:#ff9aa4;min-height:18px;margin-top:6px}
+#fm button.sub,#result button.sub{background:#fff2;color:#fff}
+.onTag{background:#2a6aa8;color:#fff}
+#opt{z-index:50}
+.optRow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;font-size:13px}
+.seg{display:flex;background:#0005;border-radius:999px;padding:3px;flex:none}
+.seg button,.loc button{width:auto!important;margin:0!important;padding:6px 11px!important;font-size:13px!important;background:transparent!important;color:#f4efe2!important;border-radius:999px;font-weight:700}
+.seg button.on{background:#ffd34d!important;color:#2a2000!important}
+.loc{display:flex;align-items:flex-start;gap:8px;margin:5px 0}
+.loc button{flex:none;min-width:104px;border:2px solid #ffffff44!important;text-align:left}
+.loc button.on{background:#ffd34d!important;color:#2a2000!important;border-color:#ffd34d!important}
+.loc p{margin:0!important;font-size:12px!important;line-height:1.45!important;opacity:.85}
+.optSum{font-size:12px;line-height:1.6;opacity:.85;max-width:330px}
+#title .subBtns{display:flex;gap:8px}
+#title .subBtns button{padding:10px 16px}
+#toast .tcards{flex-wrap:wrap}
+.card.joker{color:#7a2bd0}
+.card.joker .ix b{font-size:14px}
+.res table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7}
+.res td{padding:0 4px}.res td.n{text-align:right;font-variant-numeric:tabular-nums}
+.res tr.me td{color:#ffd34d;font-weight:700}
+.res h3{font-size:14px;margin:10px 0 2px;color:#ffd34d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><b>ブラフ豪 <span class="chip" id="serChip" hidden></span></b><div class="r"><span class="chip rev" id="rev" hidden>革命中</span><button class="icon" id="sndBtn">🔊</button><button class="icon" id="helpBtn">？</button></div></div>
+  <div class="opps" id="opps"></div>
+  <div class="mid">
+    <div class="claim" id="claim"></div>
+    <div class="field" id="field"></div>
+    <button id="showBtn" hidden></button>
+    <div class="log" id="log"></div>
+  </div>
+  <div class="me" id="me">
+    <div class="meTop" id="meTop"><span class="nm">あなた</span><span id="meInfo"></span></div>
+    <div class="hand" id="hand"></div>
+    <div class="ranks" id="ranks" hidden></div>
+    <div class="hint" id="hint"></div>
+    <div class="btns"><button class="sub" id="passBtn">パス</button><button id="playBtn">出す</button></div>
+  </div>
+  <div id="chalBar"><button id="chalBtn">うそ！</button><div id="chalWait"></div><div class="tbar"><i id="tbar"></i></div></div>
+  <div id="toast"></div>
+  <div id="fx"></div><div id="flash"></div><div id="stamp"></div>
+  <div class="sheet" id="help"><div class="box">
+    <h2>ブラフ豪のルール</h2>
+    <p>ふつうの大富豪に「<b>1 枚だけ伏せて出せる</b>」を足したゲーム。手札を早くなくした人が勝ち。</p>
+    <h3>大富豪の部分</h3>
+    <ul><li>強さは 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2</li><li>場と同じ枚数で、場より強い数字を出す。出せない・出したくないときはパス（その場は流れるまで出せない）</li><li>みんながパスしたら場が流れて、最後に出した人から</li><li>8 を出すと場が流れる（8 切り）。いちばん強い 2（革命中は 3）を出しても、もう出せる人がいないので場が流れる。4 枚出すと強さが逆になる（革命）</li></ul>
+    <h3>伏せて出す</h3>
+    <ul><li>2 枚以上出すときに、1 枚だけ伏せて出せる。伏せたカードは「表のカードと同じ数字」ということになる（本当はちがってもいい＝うそ）</li><li>1 枚だけを伏せて出すのは 1 試合に 1 回まで（何の数字と言うかえらぶ）</li><li>だれにも「うそ！」と言われなければ、そのまま通る。<span id="rvRule"></span></li><li><b>伏せて出した出し方で場が流れたら、出した人ではなく次の人から</b>（伏せると先手を取れない）</li></ul>
+    <h3>うそ！（指摘）</h3>
+    <ul><li>伏せたカードが出てから 5 秒以内に、いちばん早く「うそ！」を押した 1 人だけが指摘できる</li><li><b>うそだった</b>：出したカードは戻らない。指摘した人が、出した人に好きなカードを 1 枚押しつける。場が流れて、<span id="ldRule"></span></li><li><b>本物だった</b>：出した人が、指摘した人に好きなカードを 1 枚押しつける。出したカードはそのまま場に残り、出した人の次の人の番になる（指摘した人が先手になることはない）</li><li>押しつけて上がることはできない（1 枚は残す）</li><li><b>2 枚以上出すとき</b>（ルール設定）：「必ず 1 枚伏せる」にすると、2 枚以上出すときは必ず 1 枚伏せる（ジョーカーのペアも伏せてよい・階段も）。1 枚出しは今までどおり</li></ul>
+    <h3>ジョーカー・ローカルルール（⚙ ルール設定でえらぶ）</h3>
+    <ul><li><b>ジョーカー</b>（1・2 枚）：どの数字にもなる。表でほかのカードに混ぜてもいい。1 枚だけで出すといちばん強い（革命中も）。伏せたジョーカーは何と言っても本物あつかい</li><li><b>スペ 3 返し</b>：1 枚のジョーカーには ♠3 を出せて、場が流れる</li><li><b>11 バック</b>：J を出すと、場が流れるまで強さが逆</li><li><b>7 渡し</b>：7 を出したら、7 の枚数だけ次の人にカードを渡す</li><li><b>10 捨て</b>：10 を出したら、10 の枚数だけカードを捨てる</li><li><b>Q ボンバー</b>：Q を出したら、Q の枚数だけ数字をえらび、その数字を全員が捨てる（ジョーカーは捨てない）</li><li><b>5 スキップ</b>：5 を出したら、5 の枚数だけ次の人をとばす</li><li><b>階段</b>（6 人以上・トランプ 2 組のときだけ）：同じマークで続いた数字を 3 枚以上まとめて出せる（例：♠5・6・7）。場が階段なら、同じ枚数で、いちばん弱いカードがより強い階段だけ出せる。ジョーカーは入れない。1 枚だけ伏せてよく、伏せたカードを「♠6」のように言う（端を伏せたら上か下かをえらぶ）。同じカードが 2 枚あるので、1 枚持っていてもうそとは言いきれない。4 枚以上は革命。8 切りなどの効果は出ない</li><li>8 切り・革命もはずせる。伏せたカードで言った数字でも効果が出る（うそがばれたら出ない）</li><li><b>3 回勝負・5 回勝負</b>：1 位 = 人数−1 点、2 位 = 人数−2 点…最下位 0 点。合計の勝ち点で総合順位</li></ul>
+    <h3>操作</h3>
+    <ul><li>カードをタップでえらぶ・もう一度タップで伏せる・下にスワイプでもどす・えらんだカードを上にスワイプで出す</li><li>右上の 🔊 で音のオンオフ</li><li>人数は 3〜8 人。6 人からはトランプを 2 組使う（同じ数字が 8 枚）</li><li>フレンドマッチ：部屋を作った人がコード（4 けた）を友だちに教えて、そろったら「はじめる」。空いた席は CPU。自分の番は 45 秒で、すぎると自動で出す（パスなど）</li><li>非公開のときは、自分の伏せカードが通ったあと「見せる」ボタンで自分から見せられる（うそなら BLUFF!）</li><li>通った伏せカードを公開するか・うそがばれたらだれから始めるかは、はじめの画面と結果の画面で切りかえる（次の試合から）</li></ul>
+    <h3>見ぬくコツ</h3>
+    <ul><li>同じ数字は 4 枚だけ（2 組なら 8 枚）。出たカードと自分の手札を数えると、ありえない宣言が分かる</li></ul>
+    <button id="helpClose">とじる</button>
+  </div></div>
+  <div class="sheet" id="result"><div class="box"><h2>結果</h2><div class="res" id="resBody"></div><button id="again">もう一度</button><button class="sub" id="optBtn2">⚙ ルール設定（次の試合から）</button><button class="sub" id="leaveBtn" hidden>部屋を出る</button></div></div>
+  <div class="sheet" id="opt"><div class="box">
+    <h2>⚙ ルール設定</h2>
+    <div id="optRows"></div>
+    <h3>ローカルルール <span style="font-size:12px;opacity:.75">（タップで入れる・はずす）</span></h3>
+    <div id="optLocal"></div>
+    <button id="optClose">決める</button>
+  </div></div>
+  <div class="sheet" id="fm"><div class="box">
+    <h2>👥 フレンドマッチ</h2>
+    <div id="fmMenu">
+      <p>名前（8 文字まで）</p><input id="fmName" maxlength="8" placeholder="なまえ">
+      <h3>部屋を作る</h3>
+      <p>人数は、はじめの画面でえらんだ <b id="fmNp">4</b> 人。空いた席は CPU が入ります。</p>
+      <button id="fmMake">部屋を作る</button>
+      <h3>部屋に入る</h3>
+      <div class="row2"><input id="fmCode" inputmode="numeric" maxlength="4" placeholder="4 けたのコード"><button id="fmJoin">入る</button></div>
+    </div>
+    <div id="fmLobby" hidden>
+      <p style="text-align:center">部屋のコード（友だちに教える）</p>
+      <div class="code" id="fmCodeShow">----</div>
+      <div class="mem" id="fmMem"></div>
+      <p id="fmNote" style="opacity:.85"></p>
+      <button id="fmStart" hidden>はじめる</button>
+    </div>
+    <div class="msg" id="fmMsg"></div>
+    <button class="sub" id="fmClose">もどる</button>
+  </div></div>
+  <div id="title">
+    <h1>ブラフ豪<small>BLUFF × 大富豪</small></h1>
+    <div class="cards3"><div class="card"><span class="ix"><b>5</b><i>♠</i></span><span class="pip">♠</span></div><div class="card red"><span class="ix"><b>5</b><i>♥</i></span><span class="pip">♥</span></div><div class="card back"><span class="q">?</span></div></div>
+    <p>大富豪のカードを<b>1 枚だけ伏せて</b>出せる。<br>うそを通すか、見ぬくか。<br>3〜8 人で遊べます（6 人からトランプ 2 組）。</p>
+    <div class="rvSw npSw" id="npSw"><span>人数</span></div>
+    <div class="optSum" id="optSum"></div>
+    <div class="mBtns"><button id="startBtn">CPU とはじめる</button><button class="sub" id="fmBtn" style="font-size:16px;padding:12px 24px">👥 フレンドマッチ</button></div>
+    <div class="subBtns"><button class="sub" id="optBtn">⚙ ルール設定</button><button class="sub" id="ruleBtn">ルールを見る</button></div>
+  </div>
+</div>
+<script src="logic.js?v=20261221155022"></script>
+<script src="online.js?v=20261221155022"></script>
+<script src="game.js?v=20261221155022"></script>
+</body>
+</html>
