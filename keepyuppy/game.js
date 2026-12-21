@@ -6,6 +6,13 @@ const $ = (id) => document.getElementById(id);
 // 数える（GoatCounter の出来事・index.html で読むのは公開サイトだけ）
 const track = (name) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} };
 let startCounted = false;
+// 遊んだ回数と人数を数える（Firebase の stats/{ゲーム}：p＝回数・u＝はじめて遊んだ端末の数。ROBIT のサイトに出す・2026-12-21・本人）。公開サイトだけ・開発者とテスターの端末は数えない
+const playCount = (g) => { try {
+  if (!/(^|\.)robit-devworks\.(com|github\.io)$/.test(location.hostname) || localStorage.getItem('skipgc') === 't' || localStorage.getItem('destroy-go-dev') === '1' || localStorage.getItem('destroy-go-tester') === '1') return;
+  const U = 'https://destroy-go-default-rtdb.asia-southeast1.firebasedatabase.app/stats/' + g + '/', inc = JSON.stringify({ '.sv': { increment: 1 } });
+  const put = (k) => fetch(U + k + '.json', { method: 'PUT', body: inc, keepalive: true }).catch(() => {});
+  put('p'); const k = 'robit-played-' + g; if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); put('u'); }
+} catch (e) {} };
 let S = KR.newGame(1), mode = 'title', best = 0, scale = 1, shake = 0, flash = 0;
 const fx = [], pops = [];
 let boot = null, banner = null, last = 0, acc = 0, boomT = 0;
@@ -275,6 +282,7 @@ function start(r) {
   if (r !== undefined) { rndMode = r; loadBest(); }
   if (!startCounted && !r) { startCounted = true; track('はじめた'); }   // 1 回開いたうちの最初の 1 回だけ
   if (typeof r === 'string' && r.indexOf('prac:') === 0) track('ずかんで練習：' + r.slice(5));
+  else playCount('keepyuppy');
   S = KR.newGame((Date.now() % 100000) + 1, rndMode);
   if (rndMode) { banner = { t: 0, s: S.boss ? T('bossIn') : S.prac ? T('pracStart', BN(S.ball)) : T('random', BN(S.ball)), sm: 1 }; }
   ending = null; endWait = 0;
