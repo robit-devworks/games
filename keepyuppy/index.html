@@ -7,6 +7,16 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+  // 数える：GoatCounter（https://keepyuppy.goatcounter.com・2026-12-21・本人）。公開サイトだけ。開発者・テスターの端末は数えない。Cookie なし・個人は分からない
+  (function () {
+    if (location.hostname !== 'games.robit-devworks.com') return;
+    try { if (localStorage.getItem('destroy-go-dev') === '1' || localStorage.getItem('destroy-go-tester') === '1' || /[?&](tester=1|test)\b/.test(location.search)) { localStorage.setItem('skipgc', 't'); return; } } catch (e) {}
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.setAttribute('data-goatcounter', 'https://keepyuppy.goatcounter.com/count');
+    document.head.appendChild(s);
+  })();
+</script>
 <meta name="theme-color" content="#081325">
 <meta name="apple-mobile-web-app-title" content="リフティングの達人">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -134,8 +144,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button id="zClose" class="sec" data-t="close">とじる</button>
   </div>
 </div>
-<script src="lang.js?v=20261220230521"></script>
-<script src="logic.js?v=20261220230521"></script>
-<script src="game.js?v=20261220230521"></script>
+<script src="lang.js?v=20261221145937"></script>
+<script src="logic.js?v=20261221145937"></script>
+<script src="game.js?v=20261221145937"></script>
 </body>
 </html>

@@ -3,6 +3,9 @@
 const { W, H, GROUND } = KR;
 const cv = document.getElementById('cv'); let cx = cv.getContext('2d');   // 図鑑やシェアの絵を描くときだけ別の canvas に切りかえる
 const $ = (id) => document.getElementById(id);
+// 数える（GoatCounter の出来事・index.html で読むのは公開サイトだけ）
+const track = (name) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} };
+let startCounted = false;
 let S = KR.newGame(1), mode = 'title', best = 0, scale = 1, shake = 0, flash = 0;
 const fx = [], pops = [];
 let boot = null, banner = null, last = 0, acc = 0, boomT = 0;
@@ -185,6 +188,7 @@ function doKick(x, y, p) {
   if (KR.MILES.includes(S.n)) { banner = { t: 0, s: T('miles', S.n) }; SND.cheer(); flash = 1; }
   if (S.n === 10) pops.push({ x: W / 2, y: 120, t: 0, s: T('windUp'), big: 1 });
   if (S.changed && S.changed.rare) { flash = 1; shake = 6; SND.cheer(); }
+  if (S.changed && S.changed.sun && S.boss && !rndMode) track('ラスボスに来た');
   if (S.changed && S.changed.sun && S.boss) { S.changed = null; banner = { t: 0, s: T('bossIn'), sm: 1 }; SND.ufo(); shake = 8; }   // ラスボス（2026-12-19・本人）
   if (S.changed) { banner = { t: 0, s: T(S.changed.gold || S.changed.rare ? 'changeGold' : 'changeTo', BN(S.changed)), sm: 1 }; const hint = KL.hint(S.changed.id) || (S.changed.heavy ? T('heavy') : ''); if (hint) pops.push({ x: W / 2, y: 120, t: 0, s: hint, big: 1 }); S.changed = null; SND.change(); flash = .6; }
   if (S.lapUp) { banner = { t: 0, s: T('lap', S.lapUp), sm: 1 }; pops.push({ x: W / 2, y: 120, t: 0, s: T('backSoccer'), big: 1 }); S.lapUp = 0; SND.cheer(); flash = 1; }
@@ -250,6 +254,7 @@ function drawItems(t) {
       pops.push({ x: Math.max(50, Math.min(W - 50, g.x)), y: g.y, t: 0, s: '+' + g.pts, big: g.k === 'bossClear' ? 1 : 0 });
       const n = g.k === 'bossClear' ? 80 : g.k === 'msHit' ? 26 : 14;
       for (let i = 0; i < n; i++) fx.push({ x: g.x, y: g.y, vx: (Math.random() - .5) * (n > 30 ? 700 : 360), vy: (Math.random() - .6) * (n > 30 ? 700 : 360), t: 0, c: ['#7dff9b', '#c8d0dc', '#ffe14d'][i % 3] });
+      if (g.k === 'bossClear' && g.cont) track('クリア：' + g.cont + '回目');   // ふつうのモードでラスボスをたおした
       if (g.k === 'bossClear' && g.cont) bossCont(g.cont);   // ふつう：クリアしても続く（はじめてのクリアはエンディングを見せてから・2026-12-19・本人）
       if (g.k === 'bossClear') { SND.boom(); shake = 22; } else if (g.k === 'msHit') { SND.boom(); shake = 9; } else { SND.zap(); shake = Math.max(shake, 3); }
       continue;
@@ -268,6 +273,8 @@ function drawItems(t) {
 }
 function start(r) {
   if (r !== undefined) { rndMode = r; loadBest(); }
+  if (!startCounted && !r) { startCounted = true; track('はじめた'); }   // 1 回開いたうちの最初の 1 回だけ
+  if (typeof r === 'string' && r.indexOf('prac:') === 0) track('ずかんで練習：' + r.slice(5));
   S = KR.newGame((Date.now() % 100000) + 1, rndMode);
   if (rndMode) { banner = { t: 0, s: S.boss ? T('bossIn') : S.prac ? T('pracStart', BN(S.ball)) : T('random', BN(S.ball)), sm: 1 }; }
   ending = null; endWait = 0;
@@ -296,6 +303,7 @@ const SPLAT = { egg: ['#fff8e8', '#ffb020'], melon: ['#3a8a2a', '#e8303a'], snow
 let dropT = 0, lifeWait = null;
 const BREAK_WAIT = 1.3;           // ライフが残っているとき、割れた・爆発したのを見せる秒数
 function gameOver() {
+  if (!S.prac && !rndMode) { const n = S.n, B = [0, 10, 30, 50, 100, 150, 200, 290]; let i = B.length - 1; while (n < B[i]) i--; track('おわり：' + B[i] + (i < B.length - 1 ? '〜' + (B[i + 1] - 1) : '〜') + '回'); }
   mode = 'over'; $('retry').hidden = true; $('toTitle').hidden = true; dropT = performance.now(); eggRoll();
   const id = S.ball.id, e = BOUNCE[id], prac = !!S.prac;
   $('share').hidden = $('rBtn2').hidden = prac;   // 練習はシェア・ランキングなし
@@ -1458,7 +1466,7 @@ async function showRank(m) {
   const list = loadRank(m);
   $('rList').innerHTML = list.length ? list.map((x, i) => '<li class="' + (x.now === lastPlace.now && m === lastPlace.mode ? 'me' : '') + '"><span>' + T('rankN', i + 1) + '</span><span class="nm">' + esc(x.day) + '</span><b>' + x.s.toLocaleString() + '</b><span class="c">' + T('kicksN', x.c) + '</span></li>').join('') : empty;
 }
-function openRank(m) { $('pname').value = getName(); $('nameErr').hidden = true; $('rank').hidden = false; showRank(m || rankMode); }
+function openRank(m) { track('ランキング'); $('pname').value = getName(); $('nameErr').hidden = true; $('rank').hidden = false; showRank(m || rankMode); }
 $('rBtn').onclick = () => openRank('normal'); $('rBtn2').onclick = () => openRank('normal');
 $('rClose').onclick = () => { $('rank').hidden = true; };
 $('nameSave').onclick = () => {
@@ -1533,9 +1541,9 @@ function makeShare() {
   return c;
 }
 const shareText = () => T('shareText', T('gameName'), S.n, S.score, S.bestStreak) + '\n' + (lastRank ? T('rankLine', lastRank.mine, lastRank.total) + '\n' : '') + $('oW').textContent + '\n' + T('titleL', TT(S.n)) + '\n' + (SHARE_URL ? SHARE_URL + '\n' : '') + T('tags');
-$('share').onclick = () => { shareImg = shareImg || makeShare(); $('shImg').src = shareImg.toDataURL('image/png'); $('shBox').hidden = false; };   // まず画像を見せる
+$('share').onclick = () => { track('シェア：開いた'); shareImg = shareImg || makeShare(); $('shImg').src = shareImg.toDataURL('image/png'); $('shBox').hidden = false; };   // まず画像を見せる
 $('shClose').onclick = () => { $('shBox').hidden = true; };
-$('shGo').onclick = async () => {
+$('shGo').onclick = async () => { track('シェア：送った');
   const c = shareImg || makeShare(); const text = shareText();
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
   const file = blob && new File([blob], 'keritai.png', { type: 'image/png' });
