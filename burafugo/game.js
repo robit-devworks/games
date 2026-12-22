@@ -134,6 +134,9 @@ const playCount = (g) => { try {
   const U = 'https://destroy-go-default-rtdb.asia-southeast1.firebasedatabase.app/stats/' + g + '/', inc = JSON.stringify({ '.sv': { increment: 1 } });
   const put = (k) => fetch(U + k + '.json', { method: 'PUT', body: inc, keepalive: true }).catch(() => {});
   put('p'); const k = 'robit-played-' + g; if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); put('u'); }
+  // 遊んだ時間（1 分ごとに m を +1・tu＝時間を数えはじめてから遊んだ端末の数。サイトの「1 人あたりの平均時間」・2026-12-22・本人）。画面が見えていて、3 分以内にさわった間だけ数える
+  const t = 'robit-timed-' + g; if (!localStorage.getItem(t)) { localStorage.setItem(t, '1'); put('tu'); }
+  if (!window.__robitTime) { window.__robitTime = 1; let last = Date.now(); const touch = () => { last = Date.now(); }; ['pointerdown', 'keydown', 'touchstart'].forEach((e) => addEventListener(e, touch, { passive: true, capture: true })); setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - last < 180000) put('m'); }, 60000); }
 } catch (e) {} };
 function start() {
   clearTimers(); chalEnd();
