@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>プライバシーポリシー｜メクリタイ！ / Privacy Policy</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --bg: #0b0710; --panel: #19121f; --text: #f5eefa; --muted: #a798b0; --accent: #ffcc33; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif; line-height: 1.8; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { font-size: 24px; margin: 0 0 4px; color: var(--accent); }
+    h2 { font-size: 17px; margin: 32px 0 8px; padding-left: 10px; border-left: 4px solid #ff3b2f; }
+    p, li { font-size: 15px; }
+    ul { padding-left: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 13px; }
+    a { color: var(--accent); }
+    .back { display: inline-block; margin-top: 32px; padding: 10px 22px; border-radius: 999px; background: #d4001a; color: #fff; text-decoration: none; font-weight: 700; }
+    .lang { float: right; font-size: 13px; }
+    section[lang=en] { display: none; } body.en section[lang=ja] { display: none; } body.en section[lang=en] { display: block; }
+  </style>
+</head>
+<body>
+<script>if (!/^ja/.test((localStorage.getItem('mekuritai-lang') || navigator.language || '')) && !/[?&]lang=ja/.test(location.search) || /[?&]lang=en/.test(location.search)) document.body.className = 'en';</script>
+<main>
+  <p class="lang"><a href="?lang=ja">日本語</a>　/　<a href="?lang=en">English</a></p>
+  <section lang="ja">
+  <h1>プライバシーポリシー</h1>
+  <p class="muted">メクリタイ！　運営：ROBIT　／　2026年12月3日 制定</p>
+  <p>メクリタイ！（以下「このゲーム」）で扱う情報と、その使い道をまとめています。このゲームは、メールアドレスや本名などの個人情報を集めません。名前を入れるのは、レアカードを引いて「名前をのこす」を選んだときだけです（本名は入れないでください）。集めた情報を売ったり、宣伝の連絡に使ったりすることはありません。</p>
+
+  <h2>1. この端末の中だけに保存するもの</h2>
+  <p>自己ベスト、ホールのさいふとお店で買ったもの、資産の推移、死神の館の席（コインやのぞき券）、選んだカードの絵柄、音のオン・オフ、言語、「今までの結果」（天使が右だったか左だったか）は、お使いのブラウザの中（localStorage）に保存します。運営には送られません。</p>
+
+  <h2>2. ランキング</h2>
+  <p>ランキングのために、Google の Firebase（Authentication と Realtime Database）を使います。</p>
+  <table>
+    <tr><th>匿名のID</th><td>ランダムな ID が自動で作られます。名前やメールアドレスとは結びついていません。</td></tr>
+    <tr><th>記録</th><td>ゴールドを持ち帰ると、その自己ベスト（今週と全期間）と時刻を、匿名の ID といっしょに記録します。順位を数えるため、ゴールドごとの人数も数えます。1 回遊ぶたびに、今週の収支（持ち帰ったゴールドから参加費を引いた数）も記録します。ホールでは、資産がいままでの最高額をこえたときと、借金がいままでの最高額をこえたときに、その額を記録します。持っている置物のうちいちばん高いものと、自己破産した回数も、ランキングの名前の横に出すために記録します。賭けた額の 4 倍以上（1 万ゴールド以上）を持ち帰ったときは、その額と名前と時刻を記録し、ホールで<b>だれでも見られる</b>「大勝ち」の知らせに出します。ホールで賭けた額・払われた額・市場の手数料・死神の館の参加費などは、日ごとの合計（だれの分かは分からない数）だけを数えます。</td></tr>
+    <tr><th>名前</th><td>「名前をのこす」で入れた名前（12 文字まで）は、ランキングで<b>だれでも見られます</b>。名前を入れなければ「名なし」と出ます。消したいときは問い合わせ先までご連絡ください。</td></tr>
+  </table>
+
+  <h2>2-2. レアカードを引いた人</h2>
+  <p>レアカードを引くと、どのカードを引いたかと時刻を、上の匿名の ID といっしょに記録します。「名前をのこす」で入れた名前（12 文字まで）は、カード一覧で<b>だれでも見られます</b>。名前を入れなければ「名なし」と出ます。消したいときは問い合わせ先までご連絡ください。</p>
+
+  <h2>2-3. アンケート</h2>
+  <p>アンケートに答えると、えらんだ答えと「ひとこと」（100 文字まで）、名前（入れた場合）、遊んだ回数、言語、時刻を、上の匿名の ID といっしょに記録します。答えは運営（ROBIT）だけが読み、ゲームをよくするために使います。ほかの人には見えません。ひとことに名前や連絡先などの個人情報は書かないでください。消したいときは問い合わせ先までご連絡ください。</p>
+
+  <h2>3. ほかのゲームの紹介</h2>
+  <p>このゲームに広告はありません。結果の画面の下に、運営（ROBIT）のほかのゲームや YouTube の紹介を出します。押すと、それぞれのページが開きます。</p>
+
+  <h2>4. 外部のサービス</h2>
+  <ul>
+    <li>Google Firebase（Google LLC）：上のランキングとカード一覧のため。データは Google のサーバー（シンガポールのリージョン）に置かれます。</li>
+    <li>引き継ぎコード：発行すると、記録をつなぐための 16 文字のコード（中のメールアドレスは作りものの「t-…@destroy-go.invalid」）を Firebase に置きます。本物のメールアドレスなどの個人情報は使いません。デストロイ碁と共通です。</li>
+    <li>Google Fonts（文字）、jsDelivr（Firebase の部品の読み込み）、GitHub Pages（このページの置き場）：表示や読み込みのために、お使いの端末からそれぞれのサーバーへ接続します。</li>
+  </ul>
+
+  <h2>5. アクセス解析</h2>
+  <p>遊んでくれた人の数を知るために、GoatCounter（goatcounter.com）でページが開かれた回数を数えています。Cookie は使わず、個人を見分ける情報は集めません。分かるのは、開かれた回数、どのページから来たか（X など）、ブラウザ・端末の種類、国くらいです。「シェアを押した」のような、遊ばれ方の回数も同じ方法で数えることがあります。</p>
+
+  <h2>6. シェア</h2>
+  <p>結果のシェアの画像は、お使いの端末の中で作ります。シェアするかどうか、どこにシェアするかは、遊ぶ人が決めます。運営には送られません。</p>
+  <p>シェアの文にのせるリンクには、シェアした人を見分けるための記号（ランダムな ID・名前やメールアドレスではありません）が入ります。そのリンクから新しい人が来て遊ぶと、シェアした人にゲームの中のゴールドを渡すために、だれのリンクから来たかをサーバーに記録します。</p>
+
+  <h2>7. 問い合わせ</h2>
+  <ul>
+    <li>メール：<a href="mailto:robit.devworks@gmail.com">robit.devworks@gmail.com</a></li>
+  </ul>
+
+  <h2>8. 変更</h2>
+  <p>機能の追加などで内容を変えるときは、このページを書き換えてお知らせします。</p>
+</section>
+  <section lang="en">
+  <h1>Privacy Policy</h1>
+  <p class="muted">MEKURITAI!　Operated by ROBIT　/　Effective December 3, 2026</p>
+  <p>This page explains what information MEKURITAI! ("the game") handles and how. The game does not collect personal information such as your email address or real name, and you only enter a name if you choose to leave one after drawing a rare card (please don't use your real name). We never sell information or use it to contact you.</p>
+  <h2>1. Stored only on your device</h2>
+  <p>Your best streak, Hall wallet and shop items, net worth history, your Death's Manor seat (coins and peek tickets), card design, sound setting, language and recent results (whether the Angel was on the left or right) are saved in your browser (localStorage). They are not sent to us.</p>
+  <h2>2. Ranking</h2>
+  <p>For the ranking, the game uses Google Firebase (Authentication and Realtime Database). A random anonymous ID is created automatically; it is not linked to any name or email. When you cash out, your best Gold (this week and all time) and the time are recorded with that ID, and the number of players per Gold amount is counted to work out ranks. After each game, your net Gold for the week (cashed out minus entry fees) is also recorded. In the Hall, your highest net worth and your highest debt are recorded whenever they set a new best, along with your most expensive ornament and how many times you went bankrupt (both shown next to your name in the ranking). When you cash out at least 4 times your bet (and at least 10,000 Gold), the amount, your name and the time are recorded and shown <b>to everyone</b> as a "big win" in the Hall. Hall bets, payouts, market fees and Death's Manor entry fees are counted only as daily totals that do not identify anyone. A name you choose to leave (up to 12 characters) is shown <b>to everyone</b> in the ranking; otherwise it shows as "Anonymous". Contact us to have it removed.</p>
+  <h2>2-2. Rare card holders</h2>
+  <p>When you draw a rare card, which card and when are recorded with the anonymous ID above. A name you choose to leave (up to 12 characters) is shown <b>to everyone</b> in the card list; otherwise it shows as "Anonymous". Contact us to have it removed.</p>
+  <h2>2-3. Survey</h2>
+  <p>If you answer the survey, your choices, your comment (up to 100 characters), your name (if any), how many games you played, your language and the time are recorded with the anonymous ID above. Only the operator (ROBIT) reads the answers, to improve the game; other players cannot see them. Please do not write personal information such as your name or contact details in the comment. Contact us to have it removed.</p>
+  <h2>3. Our other games</h2>
+  <p>This game has no ads. Below the result screen we show our other games and YouTube channel. Tapping one opens its page.</p>
+  <h2>4. Third-party services</h2>
+  <ul>
+    <li>Google Firebase (Google LLC): the ranking and card list above. Data is stored on Google servers (Singapore region).</li>
+    <li>Transfer code: if you issue one, a 16-character code (using a made-up address “t-…@destroy-go.invalid”) is stored in Firebase to link your data. No real email or other personal data is used. It is shared with DESTROY GO.</li>
+    <li>Google Fonts, jsDelivr and GitHub Pages: your device connects to them to load fonts, scripts and this page.</li>
+  </ul>
+  <h2>5. Analytics</h2>
+  <p>We use GoatCounter (goatcounter.com) to count page views. It uses no cookies and collects no information that identifies you: only view counts, the referring site, browser/device type and country. We may count actions such as "tapped Share" the same way.</p>
+  <h2>6. Sharing</h2>
+  <p>Share images are made on your device. You decide whether and where to share; nothing is sent to us.</p>
+  <h2>7. Contact</h2>
+  <ul><li>Email: <a href="mailto:robit.devworks@gmail.com">robit.devworks@gmail.com</a></li></ul>
+  <h2>8. Changes</h2>
+  <p>If this policy changes, we will update this page.</p>
+</section>
+  <p class="copy" style="text-align:center;opacity:.6;font-size:12px">© 2026 ROBIT（robit-devworks）All rights reserved.</p>
+  <a class="back" href="./">ゲームに戻る / Back to the game</a>
+</main>
+</body>
+</html>

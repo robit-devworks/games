@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>メクリタイ！</title>
+<meta name="theme-color" content="#0b0716">
+<meta name="description" content="天使か死神か。絞ってめくって、天使を何回つづけて引けるか。完全な運だけのゲーム。ホールで億万長者をめざせ。">
+<meta property="og:title" content="メクリタイ！">
+<meta property="og:description" content="天使か死神か。完全運ゲー。ホールで億万長者をめざせ">
+<meta property="og:url" content="https://games.robit-devworks.com/mekuritai/">
+<meta property="og:image" content="https://games.robit-devworks.com/mekuritai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="メクリタイ">
+<script>
+  // 前の URL（robit-devworks.github.io/mekuritai/）から引っ越してきた人（2026-12-23・本人）：moved.html が #mv= につけた
+  // 端末の設定（ls・この URL にまだないものだけ入れる）と、引き継ぎコード（c・game.js の firebaseReady がこれでログインして同じアカウントにする）を受けとる
+  (function () {
+    var m = /#mv=([^&]*)/.exec(location.hash); if (!m) return;
+    try {
+      var o = JSON.parse(decodeURIComponent(m[1])), ls = o.ls || {};
+      for (var k in ls) if (/^mekuritai-/.test(k) && localStorage.getItem(k) === null) localStorage.setItem(k, ls[k]);
+      if (o.x && !localStorage.getItem('destroy-go-transfer-code')) localStorage.setItem('destroy-go-transfer-code', o.x);
+      if (o.c) sessionStorage.setItem('mekuritai-mvcode', String(o.c));
+    } catch (e) { }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  })();
+</script>
+<script>
+  // PC（マウス・横長の画面）：横長の画面に合わせた並び（html.pc）にする（2026-12-10・本人：前は縦長の iframe で、狭かった）。?pc=0 で使わない
+  // 全画面でないときは、全画面と同じ大きさ（画面の大きさ）の iframe で開いて、窓に合わせて縮めて全体を映す（2026-12-10・本人：全画面でないと下が見切れた）。全画面は外のページで（game.js の PCF）
+  (function () {
+    var inF = false; try { inF = window.top !== window.self && !!parent.MK_PCW; } catch (e) { }
+    if (inF) { window.MK_PC = 1; document.documentElement.classList.add('pc'); return; }
+    try {
+      if (window.top !== window.self || /[?&](pc=0|live=)/.test(location.search)) return;
+      if (!matchMedia('(pointer: fine)').matches || innerWidth < 900 || innerWidth < innerHeight * 1.1) return;
+    } catch (e) { return; }
+    window.MK_PC = 1;
+    var W0 = Math.max(screen.width || 0, innerWidth), H0 = Math.max(screen.height || 0, innerHeight);
+    if (W0 < H0 * 1.1) { document.documentElement.classList.add('pc'); return; }
+    window.MK_PCW = 1;
+    document.write('<style>html,body{margin:0;height:100%;overflow:hidden;background:#05030b}' +
+      '#pcf{position:fixed;top:0;left:0;width:' + W0 + 'px;height:' + H0 + 'px;border:0;transform-origin:0 0;background:#0b0716}</style>' +
+      '<iframe id="pcf" title="メクリタイ！" allow="fullscreen; clipboard-write; web-share; autoplay; display-capture"></iframe><plaintext hidden>');
+    var f = document.getElementById('pcf');
+    function fit() { var s = Math.min(1, innerWidth / W0, innerHeight / H0); f.style.transform = 'translate(' + Math.max(0, (innerWidth - W0 * s) / 2) + 'px,' + Math.max(0, (innerHeight - H0 * s) / 2) + 'px) scale(' + s + ')'; }
+    fit(); addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit);
+    f.src = location.href;
+    f.addEventListener('load', function () { try { f.contentWindow.focus(); } catch (e) { } });
+  })();
+</script>
+<script>
+  // 数える：GoatCounter（公開サイトだけ。開発者・テスターの端末は数えない）
+  (function () {
+    if (location.hostname !== 'robit-devworks.github.io' && location.hostname !== 'games.robit-devworks.com') return;
+    try { if (localStorage.getItem('destroy-go-dev') === '1' || localStorage.getItem('destroy-go-tester') === '1' || /[?&]tester=1\b/.test(location.search)) { localStorage.setItem('skipgc', 't'); return; } } catch (e) {}
+    try { if (window.top !== window.self && parent.MK_PCW) window.goatcounter = { allow_frame: true, referrer: parent.document.referrer }; } catch (e) {} // PC の枠の中：count.js は枠の中では数えないので allow_frame。来た元は外のページの
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.setAttribute('data-goatcounter', 'https://mekuritai.goatcounter.com/count');
+    document.head.appendChild(s);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+  :root { --gold: #f3dc8a; --gold2: #c9a24a; --red: #ff4a4a; --ink: #eae4ff; --dim: #9a90c0; --bg: #0b0716; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'DotGothic16', monospace; overflow: hidden; overscroll-behavior: none; }
+  #boot { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #2a1650, #0b0716 70%); }
+  #kanLoad { position: fixed; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #2a1650ee, #0b0716f4 70%); } #kanLoad[hidden] { display: none; }
+  #boot .ring, #kanLoad .ring { position: relative; width: 220px; height: 220px; animation: bootSpin 2.4s linear infinite; }
+  #boot img, #kanLoad img { position: absolute; width: 64px; height: 82px; left: 78px; top: 0; image-rendering: pixelated; animation: bootBob .6s steps(2) infinite alternate, bootSpin 2.4s linear infinite reverse; }
+  #boot img + img, #kanLoad img + img { top: auto; bottom: 0; animation-delay: .3s, 0s; }
+  #boot p, #kanLoad p { margin: 18px 0 0; color: #9a90c0; font-size: 14px; letter-spacing: .1em; }
+  @keyframes bootSpin { to { transform: rotate(360deg); } }
+  @keyframes bootBob { to { translate: 0 -6px; } }
+  body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; }
+  [hidden] { display: none !important; }
+  button { font-family: inherit; color: var(--ink); cursor: pointer; border: 0; }
+  .btn { background: #2c2458; border: 3px solid var(--gold2); box-shadow: 0 4px 0 #120a1c, inset 0 -4px 0 rgba(0,0,0,.25); padding: 12px 18px; font-size: 18px; min-width: 200px; image-rendering: pixelated; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #120a1c; }
+  .btn.main { background: #6b1f8a; border-color: var(--gold); font-size: 22px; padding: 14px 22px; min-width: 240px; }
+  .btn.small { font-size: 14px; padding: 8px 12px; min-width: 0; }
+  #home .row, #hall .row { flex-wrap: wrap; justify-content: center; gap: 8px; } #home .row .btn.small { white-space: nowrap; padding: 8px 10px; }
+  .btn.red { background: #7a1010; border-color: #ff7a7a; }
+
+  /* ホーム */
+  /* 入りきらないとき（テストモードの欄など）はスクロールできる。入るときはまん中にそろえる（2026-12-04） */
+  #home, #hall { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; } #home > #logo, #hall > #logo { margin-top: auto; } #home > :last-child, #hall > #walMax { margin-bottom: auto; }
+  #home, #hall { justify-content: flex-start; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 50% 35%, #2a1450 0%, #0b0716 70%); }
+  @media (max-height: 700px) { #home, #hall { gap: 7px; } }
+  #logo { font-size: clamp(36px, 11.5vw, 58px); letter-spacing: 2px; margin: 0; color: var(--gold); text-shadow: 4px 4px 0 #6b1f8a, 8px 8px 0 #120a1c; line-height: 1; }
+  #logo small { display: block; font-size: 15px; color: var(--dim); text-shadow: none; letter-spacing: 4px; margin-top: 8px; text-align: center; }
+  #homeCards { display: flex; gap: 14px; align-items: center; height: min(27vh, 190px); } /* 2026-12-14：フィーバーの行を足したので少し小さく（前は 30vh・210px） */
+  #homeCards canvas { height: 100%; image-rendering: pixelated; filter: drop-shadow(0 6px 0 #000a); }
+  #homeCards canvas:first-child { transform: rotate(-7deg); animation: bob 2.4s ease-in-out infinite; }
+  #homeCards canvas:last-child { transform: rotate(7deg); animation: bob 2.4s ease-in-out -1.2s infinite; }
+  @keyframes bob { 50% { translate: 0 -6px; } }
+  #best { font-size: 16px; color: var(--gold); min-height: 1.2em; text-align: center; }
+  #home .rule { font-size: 13px; color: var(--dim); text-align: center; line-height: 1.6; margin: 0; }
+  .row { display: flex; gap: 10px; }
+
+  /* 遊ぶ画面の上と下 */
+  #hud { position: fixed; left: 0; right: 0; top: 0; padding: max(8px, env(safe-area-inset-top)) 12px 0; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+  #hud .streak { font-size: 22px; color: var(--gold); text-shadow: 3px 3px 0 #120a1c; }
+  #hud .streak b { font-size: 34px; font-weight: normal; }
+  #hud .odds { font-size: 13px; color: var(--dim); margin-top: 2px; } #oddsNow b { color: #ffd76a; font-weight: normal; }
+  #hud #perks { color: var(--gold); }
+  #perks .fxRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
+  #perks .fxH { font-size: 11px; color: #cfe8ff; background: #1c3a6a; padding: 1px 5px; animation: fxBlink 1.2s steps(2) infinite; }
+  #perks .fx { font-size: 12px; padding: 1px 6px; border: 2px solid; background: rgba(10,6,24,.85); animation: fxGlow 1.6s ease-in-out infinite alternate; }
+  #perks .fx.sh { color: #9ad0ff; border-color: #4a8ad0; } #perks .fx.ch { color: #9affb0; border-color: #3fa060; } #perks .fx.su { color: #ffe27a; border-color: #c9a227; }
+  @keyframes fxGlow { from { box-shadow: 0 0 0 rgba(255,255,255,0); } to { box-shadow: 0 0 8px currentColor; } }
+  @keyframes fxBlink { 50% { opacity: .55; } }
+  #hud .streak.pop { animation: pop .45s; }
+  @keyframes pop { 30% { transform: scale(1.35); color: #fff; } }
+  .helpBtn { position: fixed; top: max(6px, env(safe-area-inset-top)); right: 6px; z-index: 2; width: 40px; height: 40px; padding: 0; font-size: 22px; line-height: 1; color: var(--gold); background: rgba(20,12,40,.9); border: 2px solid var(--gold2); cursor: pointer; font-family: inherit; }
+  #home > .helpBtn, #hall > .helpBtn { margin: 0; } .helpBtn.adminBtn { right: auto; left: 52px; font-size: 18px; } .helpBtn.fsBtn { right: auto; left: 6px; font-size: 20px; } .helpBtn.setBtn { top: calc(max(6px, env(safe-area-inset-top)) + 46px); font-size: 20px; } .helpBtn[hidden] { display: none; } .updNew { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 6px 12px; border-radius: 16px; border: 2px solid #ffd76a; background: #3a1f5c; color: #ffe9a8; font: inherit; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 10px #0008; } .updNew[hidden] { display: none; } .inapp { position: fixed; left: 6px; right: 6px; top: 52px; z-index: 59; padding: 8px 34px 8px 10px; border-radius: 10px; border: 2px solid #ff9a6a; background: #2a1030f0; color: #ffe9d8; font-size: 12.5px; line-height: 1.5; box-shadow: 0 2px 10px #0008; } .inapp[hidden] { display: none; } .inapp b { color: #ffd76a; } .inappL { margin-top: 2px; padding: 0; border: 0; background: none; color: #9fd8ff; font: inherit; text-decoration: underline; } .inappC { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; background: none; color: #ffe9d8; font: inherit; font-size: 15px; }
+  #howBox h3 { color: var(--gold); font-weight: normal; font-size: 17px; margin: 10px 0 4px; text-align: center; } #howBox .rule { font-size: 14px; line-height: 1.7; margin: 0; }
+  /* 下の 6 つのボタンは同じ大きさで 3 つずつ（2026-12-04・本人：バラバラなのが気持ち悪い） */
+  #hallBtns { display: flex !important; flex-wrap: wrap; justify-content: center; } #hallBtns { gap: 6px !important; } #hallBtns .btn { width: calc((100% - 12px) / 3) !important; flex: 0 0 auto; padding: 8px 2px !important; font-size: 12px !important; overflow: hidden; text-overflow: ellipsis; } #hallBtns .btn[hidden] { display: none; } #openWork.on { border-color: #7dffa0; color: #7dffa0; }
+  #workJobs { display: flex; flex-direction: column; gap: 10px; width: min(340px, 92vw); margin: 8px auto; } #workJobs .btn { display: block; width: 100%; text-align: left; padding: 10px 12px; } #workJobs .btn b { display: block; font-size: 16px; font-weight: normal; } #workJobs .btn small { display: block; font-size: 12px; color: #cfc6f0; margin-top: 4px; white-space: normal; }
+  #workNote { font-size: 12px; color: #9a90c0; width: min(340px, 92vw); margin: 4px auto; } #workLeft { text-align: center; color: #f3dc8a; } #workLeft.none { color: #ff8a8a; } #workMsg { text-align: center; color: #7dffa0; white-space: pre-line; min-height: 1em; line-height: 1.5; margin: 6px 0; height: auto; flex: none; }
+  #workCv { position: fixed; inset: 0; z-index: 60; touch-action: none; }
+  #questTabs { margin: 0 auto 4px; width: min(340px, 92vw); } .qStep { margin: 2px 0; color: #f3dc8a; font-size: 13px; } .qi.no { border-style: dashed; } .qi.no b, .qi.no small { color: #8a80b0; } .qi.ttl { position: relative; padding-right: 86px; } .qi.ttl .btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-width: 70px; }
+  #questList { display: flex; flex-direction: column; gap: 10px; width: min(340px, 92vw); margin: 8px auto; } .qi { border: 2px solid #4a3a80; background: rgba(30,22,60,.85); padding: 8px 10px; text-align: left; } .qi.ok { border-color: #f3dc8a; } .qi b { display: block; font-size: 14px; } .qi small { color: #cfc6f0; } .qbar { height: 8px; background: #241a48; margin-top: 6px; } .qbar i { display: block; height: 100%; background: #f3dc8a; } #questAll { color: #f3dc8a; text-align: center; } #questNote { font-size: 12px; color: #9a90c0; width: min(340px, 92vw); margin: 4px auto 10px; }
+  #homeBtns, #hallBtns, #setBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(340px, 92vw); } #homeBtns .btn, #hallBtns .btn, #setBtns .btn { width: 100%; min-width: 0; padding: 8px 2px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; text-align-last: center; }
+  #start, #openHall { width: min(340px, 92vw); min-width: 0; font-size: 20px; padding: 11px 10px; }
+  .xClose { position: fixed; top: max(6px, env(safe-area-inset-top)); right: 6px; z-index: 2; width: 40px; height: 40px; padding: 0; font-size: 20px; line-height: 1; color: var(--ink); background: rgba(20,12,40,.9); border: 2px solid #5a4a90; cursor: pointer; }
+  #quit { pointer-events: auto; background: none; font-size: 14px; color: var(--dim); padding: 6px 0 6px 6px; }
+  #hud .hr { text-align: right; max-width: 56%; }
+  .goldPop { position: fixed; left: 0; right: 0; top: 50%; /* レアのお知らせ（#banner・40%）と重ならないよう 33% から下げた・2026-12-12・本人 */ text-align: center; z-index: 40; pointer-events: none; font-size: 64px; line-height: 1.05; opacity: 0; transform: scale(.3); transition: transform .25s cubic-bezier(.2,1.6,.4,1), opacity .2s; } .goldPop.on { opacity: 1; transform: scale(1); } .goldPop.off { opacity: 0; transform: scale(1); transition: opacity .4s; }
+  .goldPop span { display: inline-block; padding: 4px 20px 8px; border-radius: 16px; background: rgba(10,4,18,.82); } .goldPop small { display: block; font-size: 20px; } .goldPop.sp { font-size: 40px; } .goldPop.sp small { font-size: 18px; margin-top: 6px; } .goldPop.up span { color: #ffd34d; box-shadow: 0 0 0 3px #ffd34d; text-shadow: 3px 3px 0 #000, 0 0 14px #ffd34d; } .goldPop.dn span { color: #ff5a4a; box-shadow: 0 0 0 3px #ff5a4a; text-shadow: 3px 3px 0 #000, 0 0 14px #ff5a4a; }
+  #banner { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(92vw, 420px); text-align: center; font-size: 22px; line-height: 1.4; color: #fff; padding: 14px 16px;
+    background: linear-gradient(#6b1f8acc, #2c2458ee); border: 3px solid var(--gold); box-shadow: 0 0 0 3px #120a1c, 0 0 40px #ffd34d88; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  #banner.go { animation: ban 2.2s ease-out forwards; }
+  @keyframes ban { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 20% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+  #rNext { font-size: 15px; color: #7af0ff; text-align: center; }
+  #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 max(12px, min(22vw, 92px)) max(14px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
+  #msg { font-size: 15px; text-shadow: 2px 2px 0 #000; min-height: 1.4em; margin-bottom: 8px; white-space: pre-line; line-height: 1.5; }
+  #flipAll { pointer-events: auto; }
+  #cashout { display: flex; gap: 6px; justify-content: center; pointer-events: auto; margin-right: calc(12px - max(12px, min(22vw, 92px))); } /* 右は小さいカードがないので、はしまで使う */
+  #cashout[hidden] { display: none; }
+  #hostAsk { display: flex; gap: 10px; justify-content: center; pointer-events: auto; margin: 0 calc(12px - max(12px, min(22vw, 92px))); } /* 並べたままなので、はしまで使う */ #hostAsk[hidden] { display: none; } #hostAsk .btn { flex: 1; max-width: 160px; min-width: 0; font-size: 17px; padding: 10px 6px; }
+  #itemBtn { position: fixed; left: 8px; width: min(84px, calc(max(12px, min(22vw, 92px)) - 8px)); pointer-events: auto; white-space: pre-line; font-size: 12px; line-height: 1.25; padding: 5px 2px; border-color: var(--gold); } /* 🔍 のぞき・🛡 お守り（左下の小さいカードの上） */
+  #hallEvt { display: block; width: 100%; font: inherit; font-size: 11px; line-height: 1.3; color: #e8dcff; background: none; border: 0; border-top: 1px dashed #4a3a7a; padding: 1px 0 0; margin: 2px 0 0; cursor: pointer; } #hallEvt.on { color: #fff; background: linear-gradient(90deg,#8a2a10,#c8501a,#8a2a10); border-radius: 6px; animation: evOn 1.2s ease-in-out infinite; } #hallEvt .jp { margin-left: 8px; color: var(--gold); } @keyframes evOn { 50% { filter: brightness(1.25); } }
+  #pass { position: fixed; left: 8px; width: min(76px, calc(max(12px, min(22vw, 92px)) - 12px)); pointer-events: auto; white-space: pre-line; font-size: 13px; line-height: 1.3; padding: 6px 2px; } /* 左下の小さいカードの上（文字とボタンにかぶらない） */
+  #cashout #goOn small { display: block; font-size: 10px; line-height: 1.3; opacity: .9; }
+  #cashout .btn { flex: 1; max-width: 160px; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.35; padding: 10px 2px; word-break: keep-all; }
+  #cashout #bank { background: #6a4a10; } #cashout #half { background: #4a5a18; }
+  #cashout #goOn[data-t=chance] { background: #1f6a4a; } #cashout #goOn[data-t=half] { background: #7a3a10; border-color: #ffb05a; } #cashout #goOn[data-t=big] { background: #8a2a7a; }
+  #boon { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88vw, 360px); background: #2c2458; border: 3px solid var(--gold); padding: 14px 16px; box-shadow: 0 4px 0 #000; z-index: 20; pointer-events: auto; } #boon[hidden] { display: none; }
+  #boonH { color: var(--gold); font-size: 17px; text-align: center; margin-bottom: 10px; }
+  #boonL { list-style: none; margin: 0 0 12px; padding: 0; font-size: 15px; line-height: 1.5; } #boonL li { margin: 6px 0; }
+  #boon .btn { display: block; width: 100%; } #boon.pop { animation: boonPop .45s cubic-bezier(.2,1.6,.4,1) both; } @keyframes boonPop { 0% { transform: translate(-50%, -50%) scale(.15); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } } #boon.lv1 { animation: boonPop .45s cubic-bezier(.2,1.6,.4,1) both, boonGlow 1s ease-in-out .45s infinite alternate; } #boon.lv2 { animation: boonPopBig .7s ease-out both, boonGlow .7s ease-in-out .7s infinite alternate; } #boon.lv3 { animation: boonPopBig .8s ease-out both, boonRb 1.2s linear .8s infinite; } #boon.lv3 #boonH, #boon.lv3 li.big { animation: boonRbT 1.2s linear infinite; } @keyframes boonGlow { from { box-shadow: 0 4px 0 #000, 0 0 8px 2px rgba(255,211,77,.4); } to { box-shadow: 0 4px 0 #000, 0 0 28px 10px rgba(255,211,77,.9); } } @keyframes boonPopBig { 0% { transform: translate(-50%, -50%) scale(.05) rotate(-8deg); opacity: 0; } 45% { transform: translate(-50%, -50%) scale(1.25) rotate(3deg); opacity: 1; } 70% { transform: translate(-50%, -50%) scale(.94) rotate(-1deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } } @keyframes boonRb { 0% { border-color: #ff5a5a; box-shadow: 0 4px 0 #000, 0 0 30px 10px rgba(255,90,90,.8); } 25% { border-color: #ffd34d; box-shadow: 0 4px 0 #000, 0 0 30px 10px rgba(255,211,77,.8); } 50% { border-color: #7aff9a; box-shadow: 0 4px 0 #000, 0 0 30px 10px rgba(122,255,154,.8); } 75% { border-color: #7af0ff; box-shadow: 0 4px 0 #000, 0 0 30px 10px rgba(122,240,255,.8); } 100% { border-color: #ff5a5a; box-shadow: 0 4px 0 #000, 0 0 30px 10px rgba(255,90,90,.8); } } @keyframes boonRbT { 0% { color: #ff7a7a; } 25% { color: #ffd34d; } 50% { color: #7aff9a; } 75% { color: #7af0ff; } 100% { color: #ff7a7a; } } /* はじめてのごほうびの箱：小さい所からポン・節目が大きいほど派手に（5 連続 ポン・10 光る＋紙ふぶき・15 大きくはねる＋光の筋・20 虹色。2026-12-14・本人） */ #boonL li.big { color: var(--gold); font-size: 20px; text-align: center; margin-top: 10px; }
+  #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); background: #2c2458; border: 3px solid var(--gold); padding: 10px 16px; font-size: 16px; text-align: center; box-shadow: 0 4px 0 #000; white-space: pre-line; width: max-content; max-width: 90vw; pointer-events: none; } /* 長い知らせは折り返す（2026-12-14） */
+
+  /* 結果・ランキング・絵柄（重ねて出す） */
+  .sheet { position: fixed; inset: 0; background: rgba(5,3,12,.95); display: flex; justify-content: center; overflow-y: auto; touch-action: pan-y; }
+  #shop, #loan, #modes, #asset { background: #05030c; }
+  #assetChart { width: 100%; height: 150px; border: 2px solid #3d2f70; image-rendering: auto; }
+  #modes { z-index: 6; }
+  #rank #rankModes { gap: 0; margin-bottom: -6px; } #rankModes .btn { font-size: 16px; padding: 8px 18px; border-bottom-width: 0; opacity: .6; } #rankModes .btn.on { opacity: 1; background: #4a2a80; }
+  #modesT { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+  #modesT th, #modesT td { border: 2px solid #3d2f70; padding: 6px 5px; vertical-align: top; text-align: left; }
+  #modesT thead th { color: var(--gold); text-align: center; font-weight: normal; font-size: 14px; }
+  #modesT tbody th { color: var(--dim); font-weight: normal; width: 22%; }
+  #modesT td.both { text-align: center; color: var(--ink); }
+  #hallTop { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+  #hallMid { flex: 1; min-width: 0; text-align: center; }
+  #hallMid #walLine { font-size: 14px; line-height: 1.25; } #hallMid #walLine b { display: block; font-size: 26px; overflow-wrap: anywhere; } #betPctRow { display: flex; align-items: center; gap: 8px; width: 100%; } #betPctRow[hidden] { display: none; } #betAmt { font-size: 14px; color: var(--dim); text-align: center; min-height: 1.3em; } #betAmt b { color: var(--gold); font-size: 20px; font-weight: normal; } #betRange { flex: 1; accent-color: #ffb05a; height: 28px; } #betPct::-webkit-inner-spin-button, #betPct::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; } #betPct { -moz-appearance: textfield; width: 64px; font: inherit; font-size: 16px; text-align: right; background: #1a1236; color: var(--gold); border: 2px solid var(--gold2); padding: 4px 6px; }
+  #hallGo { font-size: 18px; padding: 12px 14px; } #hallMid .debt b { font-size: 20px; }
+  #hallA canvas, #hallD canvas { height: 90px; image-rendering: pixelated; filter: drop-shadow(0 4px 0 #000a); display: block; }
+  #hallA canvas { transform: rotate(-7deg); animation: bob 2.4s ease-in-out infinite; } #hallD canvas { transform: rotate(7deg); animation: bob 2.4s ease-in-out -1.2s infinite; }
+  #hall .row, #rank .row { flex-wrap: wrap; justify-content: center; gap: 6px; } #hall .row .btn, #rank .row .btn { min-width: 0; padding: 6px 9px; white-space: nowrap; }
+  .debt small { display: block; font-size: 12px; } #walLine .earn { display: block; font-size: 12px; color: var(--dim); }
+  .debt { font-size: 15px; color: #ff8a8a; text-align: center; } .debt b { font-size: 24px; font-weight: normal; }
+  #loanBorrow, #loanRepay { flex-wrap: wrap; justify-content: center; gap: 6px; color: var(--dim); } #loanBorrow .btn, #loanRepay .btn { padding: 6px 10px; min-width: 0; }
+  #bankrupt { font-size: 12px; color: var(--dim); border-style: dashed; margin-bottom: 8px; } #bkCancel { margin-bottom: 8px; } #bankrupt.arm { color: #ff8a8a; border-color: #ff8a8a; border-style: solid; white-space: normal; }
+  .sheet .in { width: min(100%, 440px); padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #result .ttl { font-size: 15px; color: var(--dim); }
+  #result .rtitle { font-size: 22px; color: var(--gold); text-align: center; }
+  #result .big { font-size: 20px; }
+  #result .big b { font-size: 44px; color: var(--gold); font-weight: normal; }
+  #result .frac { font-size: clamp(34px, 11vw, 52px); color: #fff; text-shadow: 4px 4px 0 #6b1f8a; line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
+  #result .pct { font-size: 15px; color: var(--dim); text-align: center; }
+  #cmp { list-style: none; padding: 6px 12px; margin: 0; width: 100%; background: #1a1230; border: 2px solid #3d2f70; font-size: 14px; line-height: 1.55; }
+  #cmp li { padding: 3px 0 4px 1.3em; text-indent: -1.3em; border-bottom: 1px dashed #3d2f70; }
+  #cmp li:last-child { border: 0; }
+  #cmp li::before { content: '▶ '; color: var(--gold2); }
+  #cmp li.same::before { content: '＝ '; color: #7af0ff; }
+  #cmp li.more::before { content: '▲ '; color: #7aff9a; }
+  #cmp li.less::before { content: '▼ '; color: #ff9a9a; }
+  #unlock { color: #7aff9a; font-size: 15px; text-align: center; }
+  #rankLine { font-size: 15px; text-align: center; color: var(--gold); }
+  #decks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+  #decks button { background: #1a1230; border: 3px solid #3d2f70; padding: 8px 4px; font-size: 12px; white-space: pre-line; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #decks button.on { border-color: var(--gold); background: #2c2458; }
+  #decks button:disabled { opacity: .55; cursor: default; }
+  #decks canvas { width: 64px; image-rendering: pixelated; }
+  /* レアカード（一覧と結果） */
+  #rares { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  #rares .rc { display: flex; gap: 10px; align-items: center; background: #1a1230; border: 2px solid #3d2f70; padding: 6px 8px; text-align: left; }
+  #rares .rc .arts { display: flex; gap: 3px; flex: none; } #rares .rc canvas { width: 36px; image-rendering: pixelated; }
+  #rares .rc b { display: block; font-size: 14px; color: var(--gold); font-weight: normal; } #rares .rc span { display: block; font-size: 12px; color: var(--ink); word-break: break-all; }
+  #rares .rc.lock b { color: var(--dim); } #rares .rc.lock span { color: var(--dim); }
+  #rRare { width: min(330px, 100%); text-align: center; } #rRare .rr { color: #ffd34d; font-size: 15px; margin: 4px 0; }
+  #rRare .ask { font-size: 12px; color: var(--dim); margin-top: 6px; } #rRare .row { justify-content: center; margin-top: 4px; }
+  #rRare input { font-family: inherit; font-size: 15px; width: 170px; padding: 6px 8px; background: #120a1c; color: var(--ink); border: 2px solid var(--gold2); }
+  #rankList { width: 100%; list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  #rankList li { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 8px; padding: 7px 6px; border-bottom: 1px dashed #3d2f70; align-items: baseline; }
+  #rankList .p { text-align: right; color: var(--gold); }
+  #rankList .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #rankList .g { text-align: right; overflow-wrap: anywhere; }
+  #rankList li.me { background: rgba(255, 211, 77, .12); }
+  .btn.tab { opacity: .55; } .btn.tab.on { opacity: 1; border-color: var(--gold); }
+  #cashout.three { margin-left: 12px; }
+  #zukanList { width: 100%; list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  #zukanList li { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 10px; padding: 8px 6px; border-bottom: 1px dashed #3d2f70; color: var(--dim); }
+  #zukanList .f { grid-row: span 2; text-align: right; color: var(--ink); white-space: nowrap; }
+  #zukanList .t { color: var(--ink); }
+  #zukanList .n { font-size: 12px; }
+  #zukanList li.got .f, #zukanList li.got .n { color: var(--gold); }
+  #zukanList li.got .n::before { content: '★ '; }
+  #lang { appearance: none; -webkit-appearance: none; text-align: center; color: var(--ink); }
+  #lang option { background: #1a1230; color: var(--ink); }
+  html[data-lang=ko] body, html[data-lang=zh] body, html[data-lang=tw] body { font-family: system-ui, sans-serif; font-weight: bold; }
+  html[data-lang=ko] .btn, html[data-lang=zh] .btn, html[data-lang=tw] .btn, html[data-lang=ko] input, html[data-lang=zh] input, html[data-lang=tw] input { font-family: system-ui, sans-serif; font-weight: bold; }
+  /* ホール・お店（2026-12-04） */
+  #rank, #admin { z-index: 5; } #rank .in > * { flex-shrink: 0; } /* 順位が多いと、横スクロールのタブの段が高さ 0 につぶれていた（2026-12-10） */
+  /* ランキング：タブは 1 段・下線で。今週／全期間と部屋は小さい切りかえ。名前は下に小さく（2026-12-10・本人：ガチャガチャしてみづらい） */
+  #rank .rkTabs { display: flex; flex-shrink: 0; width: 100%; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid #3d2f70; margin-top: 2px; } #rank .rkTabs::-webkit-scrollbar { display: none; }
+  #rank .rkTabs .btn { flex: 1 0 auto; background: none; border: 0; border-bottom: 3px solid transparent; box-shadow: none; margin-bottom: -2px; padding: 8px 6px; font-size: 14px; color: var(--dim); opacity: 1; white-space: nowrap; transform: none; } #rank .rkTabs .btn.on { color: var(--gold); border-bottom-color: var(--gold); }
+  .rkPills, #rank .rtTabs, #kanRtBox .rtTabs { display: flex; flex-shrink: 0; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 2px 0; } .rkPills[hidden] { display: none; }
+  .rkPills .btn, #rank .rtTabs .btn, #kanRtBox .rtTabs .btn { background: #1a1430; border: 1px solid #4b3d80; box-shadow: none; padding: 4px 12px; font-size: 13px; color: var(--dim); min-width: 0; } .rkPills .btn.on, #rank .rtTabs .btn.on, #kanRtBox .rtTabs .btn.on { background: #4a2a80; border-color: var(--gold); color: var(--ink); }
+  #rankNote, #rank .rtNote { font-size: 12px; color: var(--dim); text-align: center; line-height: 1.5; }
+  .rkMine, #rank .rtMine, #kanRtBox .rtMine { width: 100%; box-sizing: border-box; background: rgba(255, 211, 77, .10); border: 1px solid rgba(255, 211, 77, .35); color: var(--gold); white-space: pre-line; text-align: center; font-size: 13px; padding: 6px 8px; } .rkMine:empty, #rank .rtMine:empty, #kanRtBox .rtMine:empty { display: none; }
+  #kanSpHow { width: 100%; margin: 4px 0 6px; font-size: 12.5px; line-height: 1.55; text-align: left; border: 1px solid rgba(255,215,120,.45); border-radius: 8px; background: rgba(255,215,120,.07); } #kanSpHow summary { cursor: pointer; text-align: center; color: #ffd778; padding: 5px; list-style: none; font-weight: bold; } #kanSpHow summary::-webkit-details-marker { display: none; } #kanSpHow > div { padding: 0 9px 8px; } #kanSpHow table { width: 100%; border-collapse: collapse; margin: 5px 0; } #kanSpHow th, #kanSpHow td { border: 1px solid rgba(255,255,255,.18); padding: 3px 4px; text-align: center; } #kanSpHow th { color: #ffd778; font-weight: normal; } #kanSpHow td:nth-child(2) { text-align: left; } #kanSpHow td:not(:nth-child(2)), #kanSpHow th { white-space: nowrap; font-size: 11.5px; } #kanSpHow p { margin: 5px 0; }
+  #rank .rtRules, #kanRtBox .rtRules { width: 100%; font-size: 12px; color: var(--dim); } #rank .rtRules summary, #kanRtBox .rtRules summary { cursor: pointer; text-align: center; color: var(--dim); list-style: none; padding: 2px; } #rank .rtRules summary::-webkit-details-marker, #kanRtBox .rtRules summary::-webkit-details-marker { display: none; } #rank .rtRules p, #kanRtBox .rtRules p { margin: 4px 0; line-height: 1.5; }
+  #rank .rkName { margin-top: 6px; padding-top: 8px; border-top: 1px dashed #3d2f70; } #rank .rkName .btn { font-size: 12px; padding: 4px 10px; } #rank .rkName input { font-size: 13px; padding: 4px 6px; }
+  #assetSpanRow { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 13px; color: var(--dim); margin: 4px 0; } #assetSpanRow span { white-space: nowrap; } #assetSpan { padding: 4px 6px; min-width: 0; } #assetSpanR { flex: 1; min-width: 0; accent-color: var(--gold); } #openAsset { margin: 2px auto 0; }
+  #fortune { font-size: 13px; text-align: center; padding: 4px 10px; border: 2px dashed #6a4fb0; border-radius: 8px; margin: 0 0 4px; } #fortune b { color: var(--gold); font-size: 15px; } #fortune.daikichi { border-color: var(--gold); background: rgba(255,210,80,.12); } #fortune.kyo { color: var(--dim); }
+  #hallGuide { font-size: 13px; line-height: 1.6; background: #1c1236; border: 2px solid var(--gold); border-radius: 10px; padding: 8px 12px; text-align: left; margin: 0 0 6px; } #hallGuide[hidden] { display: none; } #hallGuide b { color: var(--gold); font-weight: normal; } #hallGuideOk { display: block; margin: 6px auto 0; }
+  #feed { font-size: 13px; color: var(--gold); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; } #feed[hidden], #collector[hidden] { display: none; } #feed.in { animation: feedIn .4s ease-out; } @keyframes feedIn { from { opacity: 0; transform: translateY(6px); } }
+  #collector { position: relative; white-space: pre-line; font-size: 14px; color: #ffb0b0; background: #2a0d18; border: 2px solid #a33; border-radius: 10px; padding: 6px 10px; text-align: center; margin: 2px 0 4px; } #hallD.dun { animation: dun 1.2s ease-in-out infinite; } @keyframes dun { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(1.04); } 75% { transform: rotate(4deg) scale(1.04); } }
+  .mktL { font-size: 13px; color: var(--dim); margin: 4px 0 0; font-weight: normal; }
+  .adm { width: 100%; background: #1a1230; border: 2px solid #3d2f70; padding: 8px 10px; margin: 0; font-family: inherit; font-size: 13px; line-height: 1.6; white-space: pre-wrap; } /* ホールの上にも出す */
+  .hallbtn { background: linear-gradient(#7a4a14, #4a2a10); border-color: #ffb05a; color: #ffe2a8; min-width: 240px; padding: 7px 22px; font-size: 19px; animation: hallGlow 1.8s ease-in-out infinite alternate; }
+  @keyframes hallGlow { from { box-shadow: 0 4px 0 #120a1c, 0 0 0 rgba(255,176,90,0); } to { box-shadow: 0 4px 0 #120a1c, 0 0 14px rgba(255,176,90,.7); } }
+  #hallRes { font-size: 16px; text-align: center; } #hallRes.win { color: #7aff9a; } #hallRes.lose { color: #ff9a9a; }
+  .shopNoDebt { margin: 8px auto 6px; padding: 8px 10px; max-width: 360px; border: 2px solid var(--gold); background: #2a2010; font-size: 14px; line-height: 1.6; } #shopWal .shopNoDebt b { color: #ffcf6a; font-weight: normal; font-size: 16px; } .shopNoDebt.on { border-color: #ff6a7a; background: #3a1018; } .shopNoDebt.on b { color: #ff9aa6; }
+  #hwRes { white-space: pre-line; text-align: center; font-size: 17px; line-height: 1.7; } #hwH { text-align: center; color: var(--gold); } #hwMame { font-size: 14px; line-height: 1.6; padding: 8px 10px; border: 1px solid #c9a24a; background: #140a28; } #hwMame b { color: var(--gold); font-weight: normal; } #hwPic { display: block; margin: 0 auto 6px; width: min(340px, 78vw, 52vh * 0.8); aspect-ratio: 4 / 5; border: 2px solid var(--gold); background: #07040f; }
+  #walLine { font-size: 18px; } #walLine b, #shopWal b { font-size: 32px; color: var(--gold); font-weight: normal; }
+  #betRow { justify-content: center; gap: 8px; } #betRow .btn { padding: 6px 14px; min-width: 0; font-size: 18px; } #betRow[hidden] { display: none; } #betSel { font-size: 18px; padding: 6px 10px; min-width: 96px; text-align: center; }
+  #shelfG { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+  #shelfG .slot { background: #1a1230; border: 2px solid #3d2f70; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
+  #shelfG .slot .e { font-size: 26px; line-height: 1.2; color: #3d2f70; } #shelfG .slot.got { border-color: var(--gold2); color: var(--ink); } #shelfG .slot.got .e { color: inherit; }
+  #shopList { width: 100%; list-style: none; padding: 0; margin: 0; }
+  #shopList li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px dashed #3d2f70; }
+  #shopList .pv { width: 44px; height: 54px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 30px; border: 2px solid #3d2f70; }
+  #shopList .pv canvas { width: 36px; image-rendering: pixelated; }
+  #shopList .pv.two { width: 76px; gap: 2px; } #shopList .pv.two canvas { width: 34px; }
+  #shopList .pv.m1 { border-color: #c07a3a; box-shadow: 0 0 6px #c07a3a88; } #shopList .pv.m2 { border-color: #d8dde8; box-shadow: 0 0 8px #d8dde899; } #shopList .pv.m3 { border-color: #ffd34a; box-shadow: 0 0 10px #ffd34aaa; } #shopList .pv.m4 { border-color: #ff6ad5; box-shadow: 0 0 12px #8af; animation: pvRb 3s linear infinite; } @keyframes pvRb { 0% { border-color: #ff6a6a; } 25% { border-color: #ffd34a; } 50% { border-color: #6aff9a; } 75% { border-color: #6ab0ff; } 100% { border-color: #ff6a6a; } }
+  #shopList .tx { flex: 1; min-width: 0; } #shopList .tx b { display: block; font-weight: normal; font-size: 15px; } #shopList .tx span { font-size: 12px; color: var(--gold); overflow-wrap: anywhere; } #shopList .tx .short { font-size: 11px; color: #ff8a8a; margin-top: 2px; }
+  .incBtn { margin: 2px auto 4px; padding: 4px 10px; font: inherit; font-size: 13px; color: var(--gold); background: #2c2458; border: 2px solid #5a4a9a; cursor: pointer; } .incBtn.full { border-color: var(--gold); animation: incP 1.2s ease-in-out infinite; } .incBtn:disabled { opacity: .5; animation: none; } @keyframes incP { 50% { transform: scale(1.05); } }
+  #shopList .bs { flex: none; display: flex; flex-direction: column; gap: 4px; } #shopList .bs .btn { font-size: 12px; padding: 4px 8px; }
+  #shopList .btn { flex: none; min-width: 0; padding: 6px 10px; } #shopList .btn.cancel { background: #2a2440; border-color: #8a80b0; color: #d8d0f0; }
+  .btn:disabled { opacity: .38; cursor: default; filter: grayscale(.6); } #shopList .btn.using:disabled { opacity: 1; filter: none; } /* 押せない（買えない）ボタンは薄く・2026-12-04・本人 */
+  h2 { margin: 6px 0; font-weight: normal; color: var(--gold); font-size: 22px; }
+  /* 死神の館（2026-12-04） */
+
+  /* フレンドマッチ（2026-12-06） */
+  #kanFr { z-index: 6; background: #07040f; } #kanFr .amt { display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .frIn { width: 10em; font-family: inherit; font-size: 18px; padding: 6px; background: #1a1430; color: var(--ink); border: 2px solid var(--gold2); text-align: center; display: block; margin: 4px auto; }
+  .frIn.code { font-size: 30px; letter-spacing: .3em; width: 6em; }
+  #kanFrCodeBig { font-size: 44px; letter-spacing: .25em; color: var(--gold); text-align: center; margin: 4px 0; }
+  #kanFrInfo, #kanFrMsg { text-align: center; white-space: pre-line; font-size: 14px; color: var(--dim); } #kanFrMsg { color: #ff8a9a; min-height: 1.2em; }
+  #kanFrSeats { margin: 10px auto; max-width: 300px; } #kanFrSeats div { padding: 6px 10px; margin: 4px 0; border: 2px solid #4a3a80; background: rgba(30,22,60,.85); }
+  #kanFrSeats div.me { border-color: var(--gold); } #kanFrSeats div.cpu { color: var(--dim); }
+  #kanLive { z-index: 7; background: #07040f; } #kanLiveUrl { width: 100%; max-width: 340px; box-sizing: border-box; font-size: 12px; } #kanLiveSt { margin: 10px 0 4px; color: var(--gold); text-align: center; }
+  #mirV { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 60; } #mirV[hidden], #mirBadge[hidden] { display: none; }
+  #mirBadge { position: fixed; left: 6px; bottom: 6px; z-index: 59; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.6); color: #8fd8ff; pointer-events: none; }
+  body.live #kanX, body.live #kanRs, body.live #kanSpBetB, body.live .kanQ, body.live #kanFrClose, body.live #kanBtns { display: none !important; } /* 📺 配信用の画面：さわる所は出さない */
+  .kanTabs { display: flex; flex-shrink: 0; width: 100%; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid #3d2f70; margin: 2px 0 8px; } .kanTabs::-webkit-scrollbar { display: none; } .kanTabs[hidden], #kanFrBtn, #kanSpBtn, #kanRtBtn { display: none !important; } /* 死神の館の上のタブ（2026-12-11・本人） */
+  .kanTabs .btn { flex: 1 0 auto; background: none; border: 0; border-bottom: 3px solid transparent; box-shadow: none; margin: 0 0 -2px; padding: 8px 4px; font-size: 13px; color: var(--dim); opacity: 1; white-space: nowrap; transform: none; min-width: 0; } .kanTabs .btn.on { color: var(--gold); border-bottom-color: var(--gold); }
+  #kanTutAgain, #kanFrBtn, #kanSpBtn, #kanRtBtn, .fsTip { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: #2a1f4a; border: 1px solid var(--gold); color: var(--gold); font-weight: bold; text-align: center; } #kanLvBtn { display: block; width: 100%; max-width: 340px; margin: 10px auto 0; box-sizing: border-box; } /* 部屋のボタンと同じ幅にそろえる（2026-12-07・本人） */
+  .rtTabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px; } .rtTabs .on { background: #6a3d9a; color: #fff; }
+  .rtNote { font-size: 12px; opacity: .85; margin: 0 0 6px; } .rtMine { font-size: 13px; color: #ffd76a; margin: 0 0 6px; }
+  .rtList { list-style: none; padding: 0; margin: 0; } .rtList li { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 2px 8px; align-items: baseline; padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .rtList li small { grid-column: 2 / 4; font-size: 11px; opacity: .8; } .rtList li i { font-style: normal; color: #ffd76a; } .rtList li.me { background: rgba(255,215,106,.15); } .rtList li.few { opacity: .55; } .rtList .rtEmpty { display: block; text-align: center; opacity: .7; }
+  #kanRooms .rt { color: #ffd76a; }
+  #kanMode { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; }
+  #kanMode .btn { flex: 1; max-width: 150px; opacity: .6; }
+  #kanMode .btn.on { opacity: 1; outline: 2px solid #f3dc8a; }
+  #kanCpu { display: block; margin: 6px auto 0; opacity: .75; } #kanCpu[hidden] { display: none; } #kanCpu.on { opacity: 1; outline: 2px solid #8fd8ff; }
+  /* 借りる額をリストボックス・スライダーでえらぶ（2026-12-11・本人：ふだん賭けるときと同じ形に） */
+  #loanBorrow { max-width: 340px; margin: 4px auto 0; text-align: center; } #loanBorrow[hidden] { display: none; } #loanPctRow { justify-content: center; gap: 6px; flex-wrap: nowrap; } #loanPctRow .btn { min-width: 0; padding: 6px 14px; font-size: 18px; } #loanSel { font-size: 18px; padding: 6px 8px; min-width: 96px; text-align: center; } #loanRange { display: block; width: 100%; accent-color: #ffb05a; height: 28px; margin: 6px 0 2px; } #loanAmt { font-size: 14px; color: var(--dim); min-height: 1.3em; } #loanAmt b { color: var(--gold); font-size: 20px; font-weight: normal; } #loanGo { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 0; }
+  #kanFrModes { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+  #kanFrModes .btn { flex: 1 1 0; min-width: 0; opacity: .6; white-space: nowrap; padding-left: 2px; padding-right: 2px; font-size: 13px; letter-spacing: -.5px; }
+  #kanFrModes .btn.on { opacity: 1; outline: 2px solid #f3dc8a; }
+  #kanDuNote { color: var(--dim); font-size: 12px; margin: 4px 0; text-align: left; white-space: pre-line; }
+  #kanFrDuelW { display: block; margin: 6px 0 10px; font-size: 13px; color: var(--dim); }
+  /* フレンドマッチの画面：名前・部屋を作る・部屋に入るを同じ幅の箱にまとめる（2026-12-11・本人：きれいに） */
+  #kanFrMenu, #kanFrLobby { max-width: 340px; margin: 0 auto; } #kanFrSeats { max-width: none; } #kanFrStart { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 0; }
+  .frBox { background: rgba(30,22,60,.6); border: 1px solid #3d2f70; border-radius: 12px; padding: 8px 10px 10px; margin: 0 0 8px; text-align: center; }
+  .frBox .mktL { text-align: center; color: var(--gold); font-size: 14px; margin: 0 0 6px; }
+  .frBox .frIn { width: 100%; box-sizing: border-box; margin: 0; }
+  .frBox .btn { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 0; }
+  .frBox #kanFrModes .btn { display: inline-block; width: auto; margin: 0; }
+  #kanSpNote { font-size: 12px; color: var(--dim); max-width: 340px; margin: 6px auto; }
+  #kanSpList, #kanSpSeats { display: flex; flex-direction: column; gap: 6px; margin: 6px auto; max-width: 340px; }
+  #kanSpList .btn, #kanSpSeats .btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; font-size: 15px; text-align: left; }
+  #kanSpList .btn small, #kanSpSeats .btn small { font-size: 11px; color: var(--dim); text-align: right; line-height: 1.35; } #kanSpSeats .btn small b { color: var(--gold); font-size: 14px; font-weight: normal; }
+  #kanSpSeats .spKinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #kanSpSeats .spKinds .btn { width: 100%; margin: 0; min-height: 40px; justify-content: center; text-align: center; font-size: 13px; line-height: 1.25; padding: 6px 6px; white-space: normal; } /* 2 × 2 にそろえる（2026-12-15・本人：折り返しがばらばらだった） */ #kanSpSeats .spRk { color: var(--gold); }
+  #kanSpSeats .btn.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  #kanSp .amt { display: flex; gap: 6px; align-items: center; justify-content: center; } #kanSp .amt .frIn { margin: 4px 0; } #kanSpMax { margin: 0 0 0 4px; padding: 6px 10px; } #kanSpGo { display: block; margin: 8px auto 0; } #kanSpRange { display: block; width: 100%; max-width: 320px; margin: 6px auto 2px; accent-color: #ffb05a; height: 28px; }
+  #kanRooms { display: flex; flex-direction: column; gap: 6px; margin: 6px auto; max-width: 340px; } #kanRooms .btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; font-size: 16px; text-align: left; } #kanRooms .btn small { font-size: 11px; color: var(--dim); text-align: right; white-space: pre-line; line-height: 1.35; } #kanRooms .btn small b { color: #7dffa0; font-weight: normal; }
+  #kanIn .amt { display: flex; gap: 6px; align-items: center; justify-content: center; }
+  #kanAmt { width: 9em; font-family: inherit; font-size: 18px; padding: 6px; background: #1a1430; color: var(--ink); border: 2px solid var(--gold2); text-align: right; }
+  #kanPre { flex-wrap: wrap; justify-content: center; gap: 6px; } #kanPre .btn { min-width: 0; padding: 6px 9px; font-size: 14px; }
+  #kanRate { color: var(--gold); text-align: center; white-space: pre-line; font-size: 14px; } #kanInNote { font-size: 12px; color: var(--dim); text-align: center; white-space: pre-line; }
+  #autoMsg { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); width: min(360px, 92vw); z-index: 50; background: #2c2458; border: 3px solid var(--gold); padding: 10px 12px; font-size: 14px; text-align: center; white-space: pre-line; box-shadow: 0 4px 0 #000; } #autoMsg[hidden] { display: none; } /* 知らせ（市場をやめたときに消えていたのを戻した・2026-12-07） */
+  #kan { position: fixed; inset: 0; display: flex; flex-direction: column; background: #0b0716; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  #kanTop { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; color: var(--dim); }
+  #kanTop b { color: var(--gold); font-size: 15px; font-weight: normal; } #kanTop .sp { flex: 1; }
+  #kanTop { position: relative; }
+  #kanCoins, #kanRateTop { white-space: nowrap; } #kanRateTop { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* 観戦中に 2 行に折り返していた（2026-12-10・本人） */
+  #kanTm { font-size: 22px; line-height: 1; color: #d8d0f0; font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: right; }
+  #kanTm.mine { color: var(--gold); }
+  #kanTm.low { color: #ff4040; animation: kanTmBlink .5s steps(1) infinite; }
+  @keyframes kanTmBlink { 50% { opacity: .35; } }
+  #kanTmBar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.1); }
+  #kanTmBar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #39ff88, #ffe24a); transition: width .2s linear; }
+  #kanTmBar.low i { background: #ff4040; }
+  .kanQ { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--gold); background: #2a1c40; color: var(--gold); font-size: 18px; line-height: 1; padding: 0; }
+  #kanInHelp { right: 54px; } /* 右上の ✕ の左に（2026-12-11） */
+  .kanQ.in { position: static; flex: 0 0 auto; width: 30px; height: 30px; font-size: 16px; }
+  #kanHow { z-index: 8; background: #05030c; } #kanHow .rule, #kanRule { font-size: 14px; line-height: 1.7; text-align: left; }
+  #kanHow .rule b, #kanRule b { display: block; color: var(--gold); font-weight: normal; font-size: 16px; margin: 14px 0 2px; border-bottom: 1px solid #4a3a20; } #kanHow .rule b:first-child, #kanRule b:first-child { margin-top: 0; }
+  #kanTut { text-align: center; } #kanTutP { font-size: 15px; line-height: 1.7; } #kanTut .btn { display: block; margin: 10px auto; }
+  #kanMid { position: fixed; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5,3,12,.45); animation: kanMidIn .3s ease-out; transition: opacity .3s; } #kanMid.off { opacity: 0; }
+  #kanMid .box { background: #1c1236; border: 3px solid var(--gold); padding: 14px 16px; width: min(340px, 90vw); box-shadow: 0 0 24px #000a; }
+  #kanMid h3 { margin: 0 0 10px; text-align: center; color: var(--gold); font-weight: normal; font-size: 18px; }
+  #kanMid .r { display: flex; gap: 8px; align-items: baseline; padding: 5px 4px; border-bottom: 1px solid #3a2a66; font-size: 15px; } #kanMid .r.me { background: #3a2c1255; color: #f3dc8a; }
+  #kanMid .r b { width: 3.2em; font-weight: normal; color: #c8b8f0; } #kanMid .r span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #kanMid .r i { font-style: normal; white-space: nowrap; }
+  #kanMid small.up { color: #8af0a8; } #kanMid small.dn { color: #ff7a8a; } #kanMid p { margin: 10px 0 0; text-align: center; font-size: 14px; line-height: 1.6; color: #ffcf6a; }
+  @keyframes kanMidIn { from { opacity: 0; transform: scale(.92); } } html.pc #kanMid .box { zoom: 1.3; }
+  #kanTip { position: fixed; inset: 0; z-index: 7; background: rgba(5,3,12,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #kanTip .box { background: #1c1236; border: 3px solid var(--gold); padding: 16px 16px 12px; max-width: 360px; font-size: 15px; line-height: 1.7; text-align: left; }
+  #kanTip .btn { display: block; margin: 12px auto 0; min-width: 120px; }
+  #kanTipT b { color: var(--gold); font-weight: normal; } #kanTipT b:first-child { display: block; font-size: 18px; margin-bottom: 6px; text-align: center; }
+  #kanX { background: none; font-size: 20px; padding: 2px 8px; color: var(--ink); }
+  #kanMyBet { position: relative; z-index: 3; margin: 2px auto 0; max-width: 560px; padding: 4px 10px; border-radius: 8px; background: rgba(60,140,70,.25); border: 1px solid #6c6; color: #d8ffd8; font-size: 12px; text-align: center; line-height: 1.4; } #kanMyBet[hidden], body.live #kanMyBet { display: none !important; } #kanMyBet b { color: var(--gold); } #kanMyBet i { font-style: normal; color: #ff9a9a; } /* 観戦：自分の予想をいつも出す（2026-12-11・本人） */
+  #kanSpBetB { background: rgba(60,140,70,.3); border: 1px solid #6c6; border-radius: 6px; font: inherit; font-size: 13px; padding: 3px 8px; color: #d8ffd8; white-space: nowrap; } #kanSpBetB[hidden] { display: none; } #kanSpBetB.wait { opacity: .55; } #kanLogB { position: fixed; right: 4px; bottom: 112px; z-index: 5; background: rgba(20,14,40,.85); border: 1px solid #c9a94a; border-radius: 8px; font: inherit; font-size: 11px; line-height: 1.25; padding: 4px 5px; color: #f3dc8a; white-space: pre-line; text-align: center; } #kanLogB[hidden] { display: none; } #kanLogBody { max-height: 62vh; overflow-y: auto; text-align: left; font-size: 13px; line-height: 1.5; margin: 6px 0 10px; } #kanLogBody .lgh { margin-top: 8px; color: #f3dc8a; font-weight: bold; } #kanLogBody .lgg { color: #ffe9a0; } #kanLogBody .lgb { color: #ff9a9a; } #kanLogBody .lgc { color: #aaa; font-size: 12px; } #kanSpCd { margin: 4px 0; padding: 4px 8px; border: 1px solid #c9a94a; border-radius: 6px; background: rgba(201,169,74,.15); color: #f3dc8a; font-size: 14px; text-align: center; } #kanSpCd[hidden] { display: none; } #kanSpCd.hurry { background: rgba(190,40,30,.45); border-color: #f66; color: #fff; animation: tmBlink .5s steps(2) infinite; } #kanSpBetB.hurry { background: rgba(190,40,30,.45); border-color: #f66; color: #fff; animation: tmBlink .5s steps(2) infinite; } @keyframes tmBlink { 50% { opacity: .55; } }
+  #kanRs { background: rgba(170,40,50,.25); border: 1px solid #c55; border-radius: 6px; font-size: 13px; padding: 3px 8px; color: #ffd0d0; white-space: nowrap; } #kanRs.arm { background: #a33; border-color: #f66; }
+  #kcv { flex: 1; width: 100%; min-height: 0; display: block; touch-action: none; }
+  #kanMsg { min-height: 2.6em; padding: 2px 12px; text-align: center; font-size: 15px; white-space: pre-line; line-height: 1.3; }
+  #kanBtns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 4px 10px 12px; min-height: 58px; }
+  #kanBtns .btn { min-width: 0; flex: 1; max-width: 190px; font-size: 16px; padding: 10px 6px; }
+  #kanBtns .btn.dim { opacity: .45; }
+  #kanBtns .btn.sk { flex: 0 0 auto; min-width: 54px; font-size: 15px; padding: 8px 6px; background: #3a2c5a; }
+  #kanBtns .btn.sk.on { outline: 3px solid #f3dc8a; background: #5a4486; }
+  #kanBtns .btn.act { flex: 1 1 40%; }
+  /* ホーム＝ホール（2026-12-05） */
+  #hall #walLine { font-size: 13px; color: var(--dim); text-align: center; line-height: 1.2; } #hall #walLine b { display: block; font-size: 30px; } #hall #walLine .debt { font-size: 13px; color: #ff9a9a; } #hall #walLine .debt b { display: inline; font-size: 16px; }
+  #hall #fortune { font-size: 12px; padding: 2px 10px; margin: 0; } #hall #fortune b { font-size: 13px; }
+  #hall #hallRes { font-size: 14px; min-height: 0; flex-shrink: 0; line-height: 1.3; } #hall #hallRes:empty { display: none; }
+  #hall #betRow { gap: 6px; flex-wrap: nowrap; } #hall #betRow .btn { min-width: 0; padding: 6px 12px; } #hall #betSel { padding: 6px 8px; }
+  #hall #betPctRow { width: min(340px, 92vw); }
+  #hall #hallGo { min-width: 0; width: min(340px, 92vw); font-size: 20px; padding: 12px 10px; }
+  #modeRow { display: flex; gap: 8px; width: min(340px, 92vw); } #modeRow .btn { flex: 1; min-width: 0; font-size: 16px; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #modeRow #openKan { position: relative; overflow: visible; } #openKan .kanLive { position: absolute; top: -10px; right: 6px; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; line-height: 1.2; color: #08260f; background: #6ef08e; box-shadow: 0 0 8px #6ef08e88; animation: kanLivePulse 1.6s ease-in-out infinite; } #openKan .kanNight { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); padding: 1px 7px; border-radius: 9px; font-size: 10.5px; font-weight: bold; line-height: 1.25; white-space: nowrap; color: #ffd9b0; background: #3a1606; border: 1px solid #ff9a3c88; } #openKan .kanNight.on { color: #2a0d00; background: #ff9a3c; box-shadow: 0 0 8px #ff9a3c99; animation: kanLivePulse 1.6s ease-in-out infinite; } .homeStream { margin: -2px 0 2px; padding: 2px 10px; border-radius: 10px; border: 1px dashed #8a7ab0; background: #1a1230cc; color: var(--ink); font-size: 11.5px; line-height: 1.4; cursor: pointer; } .homeStream em { font-style: normal; color: var(--gold); font-weight: bold; } body.live .homeStream { display: none; } .streamOk { margin: 12px 0 4px; padding: 9px 11px; border-radius: 10px; border: 1px dashed #8a7ab0; font-size: 12px; line-height: 1.55; text-align: left; } .streamOk b { font-size: 14px; } .streamOk em { font-style: normal; color: var(--gold); font-weight: bold; } #kanLvBtn { white-space: pre-line; line-height: 1.35; } @keyframes kanLivePulse { 50% { box-shadow: 0 0 2px #6ef08e44; } } #openLuck { background: #1f6a3a; border-color: #8af0a8; } #openLuck.done { background: #2a2a40; border-color: #6a6a90; font-size: 13px; }
+  #svQs { width: min(340px, 92vw); margin: 0 auto; } .svq { margin: 10px 0 4px; color: #f3dc8a; font-size: 14px; text-align: center; } .svo { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } .svo .btn { min-width: 0; padding: 6px 10px; font-size: 13px; } .svo .btn.on { background: #f3dc8a; color: #241a48; } #svText { width: min(320px, 88vw); display: block; margin: 0 auto; font: 14px DotGothic16, monospace; background: #120c28; color: #fff; border: 2px solid #4a3a80; padding: 6px; } #svNote { font-size: 12px; color: #9a90c0; text-align: center; margin: 4px 0; } #svMsg { text-align: center; color: #8af0a8; min-height: 1em; margin: 4px 0; }
+  #luckRes { font-size: 26px; color: #f3dc8a; text-align: center; margin: 10px 0 4px; } #luckGot { text-align: center; } #luckMame { font-size: 13px; color: #eae4ff; background: rgba(255,255,255,.06); border: 1px solid #5a4a8a; border-radius: 6px; padding: 6px 10px; width: min(340px, 92vw); margin: 8px auto 4px; box-sizing: border-box; } #luckMame b { color: #f3dc8a; font-weight: normal; } #luckNote { white-space: pre-line; font-size: 12px; color: #9a90c0; width: min(340px, 92vw); margin: 4px auto 10px; }
+  #hall #hallBrokeNote { font-size: 12px; color: var(--dim); text-align: center; white-space: pre-line; } #hall #hallBrokeNote:empty { display: none; }
+  #keyBar { display: flex; align-items: center; gap: 6px; width: 100%; max-width: 340px; margin: 0 auto; padding: 1px 4px; background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; } #keyBar[hidden] { display: none; } #keyBar .kbBar { flex: 1; height: 7px; background: #1a1236; border: 1px solid var(--gold2); position: relative; overflow: hidden; } #keyBar .kbBar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffb05a, #ffe08a); } #keyBar .kbP { color: var(--gold); min-width: 3em; text-align: right; } #keyBar.done { color: var(--gold); justify-content: center; }
+  #hall #walMax { font-size: 11px; color: var(--dim); white-space: pre-line; text-align: center; }
+  #hall #feed { position: absolute; top: 0; left: 10px; right: 10px; width: auto; font-size: 13px; z-index: 2; pointer-events: none; } #logo.feedOn small { visibility: hidden; }
+  /* エンディング（天国の鍵をお供えした・2026-12-07・本人）：門がひらいて光の中へ */
+  #ending { position: fixed; inset: 0; z-index: 70; background: #05030c; overflow: hidden; display: flex; align-items: center; justify-content: center; } #ending[hidden] { display: none; }
+  #ending .eLight { position: absolute; left: 50%; top: 46%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: radial-gradient(#fff 0%, #fff6c8 35%, rgba(255,216,74,.5) 60%, rgba(255,216,74,0) 72%); transform: scale(.2); transition: transform 3.2s ease-in 1s; }
+  #ending .eGate { position: absolute; left: 50%; top: 46%; width: 220px; height: 300px; margin: -150px 0 0 -110px; perspective: 700px; display: flex; }
+  #ending .eDoor { flex: 1; background: repeating-linear-gradient(90deg, #6a4a10 0 6px, #8a6a20 6px 22px); border: 4px solid var(--gold); box-shadow: inset 0 0 0 3px #3a2408; transition: transform 2.4s ease-in-out .6s; }
+  #ending .eDoor.l { transform-origin: left center; border-radius: 110px 0 0 0; } #ending .eDoor.r { transform-origin: right center; border-radius: 0 110px 0 0; }
+  #ending.open .eDoor.l { transform: rotateY(-100deg); } #ending.open .eDoor.r { transform: rotateY(100deg); } #ending.open .eLight { transform: scale(40); }
+  #ending .eBox { position: relative; width: min(330px, 90vw); text-align: center; color: #2a1a00; opacity: 0; transition: opacity 1.2s; pointer-events: none; font-size: 15px; line-height: 1.7; }
+  #ending .eGate { transition: opacity 1.2s; } #ending.txt .eGate { opacity: 0; }
+  #ending.txt .eBox { opacity: 1; pointer-events: auto; } #ending .eKey { font-size: 64px; } #ending h2 { margin: 4px 0 8px; color: #8a5a00; font-size: 22px; } #ending small { color: #5a4210; }
+  #incFlip { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(330px, 92vw); z-index: 31; background: #1c1236; border: 2px solid var(--gold); border-radius: 10px; padding: 10px 10px 12px; text-align: center; font-size: 14px; line-height: 1.6; box-shadow: 0 0 0 100vmax rgba(5,3,12,.75); } #incFlip[hidden] { display: none; } #incH { color: var(--gold); font-size: 17px; }
+  #incMsg { white-space: pre-line; margin: 6px 0; } .incCards { display: flex; justify-content: center; gap: 14px; } .incCard { display: inline-block; cursor: pointer; transition: transform .26s ease-in, opacity .3s; } .incCard canvas { display: block; width: 110px; height: auto; image-rendering: pixelated; } .incCard.dim { opacity: .55; } .incCard.flip { transform: scaleX(0); } .incCard.win canvas { filter: drop-shadow(0 0 10px #ffe27a); } .incCard.lose canvas { filter: grayscale(.3) drop-shadow(0 0 8px #a33); }
+  #kanSpHow .spHowL { margin: 4px 0; padding-left: 0; list-style: none; } #kanSpHow .spHowL li { margin: 3px 0; } #kanSpHow .spMx { color: #ffd778; font-size: 11.5px; } #kanSpHow .spHowL small { color: #d9cfa0; }
+  .tutPulse { animation: tutPulse 1.2s ease-in-out infinite; } .msPulse { animation: tutPulse 1.2s ease-in-out 4; } /* ミッションの行き先はホームを開いたときに 4 回だけ（2026-12-15・本人：ずっと光っていた） */ @keyframes tutPulse { 50% { box-shadow: 0 0 0 4px #ffd76a, 0 0 22px #ffd76a; } } #boonL li.coach { list-style: none; text-align: left; font-size: 13.5px; line-height: 1.55; margin: 6px 0; } #boonL li.coach b { color: var(--gold); } #boonL li.warn { color: #ff9a8a; } .coachT { width: 100%; border-collapse: collapse; margin: 2px 0 4px; font-size: 13px; } .coachT th, .coachT td { border: 1px solid #5a4a80; padding: 3px 5px; text-align: center; } .coachT th { color: var(--gold); font-weight: normal; background: #2a1d48; } #boonL li.coach small { display: block; font-size: 11.5px; color: var(--dim); line-height: 1.45; }
+  #mission { width: min(340px, 92vw); margin: 0 auto 5px; padding: 3px 10px 4px; border: 2px solid #8af0a8; border-radius: 8px; background: #12301ecc; font-size: 12.5px; line-height: 1.5; text-align: left; cursor: pointer; } #mission[hidden] { display: none; } #mission .msH { color: #8af0a8; font-size: 13px; margin-bottom: 1px; } #mission .msR { display: flex; justify-content: space-between; gap: 8px; } #mission .msR b { color: var(--gold); font-weight: normal; white-space: nowrap; } #mission .msR.ok { opacity: .55; } #mission .msR.ok span { text-decoration: line-through; }
+  #unlBox { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(330px, 90vw); z-index: 32; background: #1c1236; border: 2px solid var(--gold); border-radius: 10px; padding: 12px; text-align: center; font-size: 14px; line-height: 1.6; box-shadow: 0 0 0 100vmax rgba(5,3,12,.75); animation: unlPop .35s ease-out; } #unlBox[hidden] { display: none; } #unlH { color: var(--gold); font-size: 19px; margin-bottom: 6px; } #unlT b { color: var(--gold); font-weight: normal; font-size: 16px; } .unlBtns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; } #unlGo { background: #1f6a3a; border-color: #8af0a8; } @keyframes unlPop { 0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; } 70% { transform: translate(-50%, -50%) scale(1.05); } } .hallbtn.locked { filter: grayscale(.8) brightness(.7); }
+  #loginBox { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(350px, 92vw); z-index: 31; background: #1c1236; border: 2px solid var(--gold); border-radius: 10px; padding: 10px 10px 12px; text-align: center; font-size: 14px; line-height: 1.6; box-shadow: 0 0 0 100vmax rgba(5,3,12,.75); } #loginBox[hidden] { display: none; } #loginBox b { color: var(--gold); font-weight: normal; font-size: 18px; }
+  #loginDays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0 6px; } #loginDays div { border: 1px solid #4a3a7a; border-radius: 5px; padding: 3px 0; font-size: 10px; line-height: 1.4; opacity: .75; } #loginDays .done { opacity: .45; } #loginDays .now { border-color: var(--gold); background: #3a2a10; color: var(--gold); opacity: 1; } #loginNote { font-size: 11px; opacity: .8; margin-bottom: 8px; } #loginOk { display: block; margin: 0 auto; min-width: 120px; }
+  #hall #hallGuide { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, 90vw); z-index: 30; margin: 0; box-shadow: 0 0 0 100vmax rgba(5,3,12,.75); }
+  #homeCards.dun canvas:last-child { animation: dun 1.2s ease-in-out infinite; }
+  #a2hs .guide { text-align: left; margin: 8px 0; padding-left: 22px; font-size: 13px; line-height: 1.6; } #a2hs .guide li { margin: 4px 0; } #a2hs .note, #xfer .note { font-size: 12px; color: var(--dim); line-height: 1.5; text-align: left; margin: 6px 0; }
+  #xfer h3 { font-size: 14px; margin: 12px 0 4px; color: var(--gold); } #xfer .row { display: flex; gap: 6px; } #xferIn { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 6px; background: #120a24; color: #fff; border: 2px solid var(--gold2); text-transform: uppercase; }
+  #xferBox .code { font-size: 20px; letter-spacing: 1px; color: #fff6c0; background: #120a24; border: 2px dashed var(--gold2); padding: 8px; margin: 6px 0; text-align: center; user-select: all; } #xferBox .btn { margin: 4px 0; }
+  #homeName .row { flex-wrap: nowrap; gap: 6px; } #homeName input { width: 12em; font-size: 14px; padding: 5px 8px; } #homeName .ask { font-size: 10.5px; margin-top: 2px; }
+  .nameBox { width: 100%; text-align: center; } .nameBox .ask { font-size: 12px; color: var(--dim); } .nameBox .row { justify-content: center; } .nameBox input { width: 11em; }
+  .nameBox input { font-family: inherit; color: var(--ink); background: #1a1430; border: 2px solid var(--gold2); border-radius: 0; box-shadow: inset 0 3px 0 rgba(0,0,0,.35); outline: none; image-rendering: pixelated; } .nameBox input::placeholder { color: var(--dim); opacity: 1; } .nameBox input:focus { border-color: var(--gold); } /* 名前の欄もドット調に（白い入力欄が浮いていた・2026-12-08・本人） */
+  #setBtns { margin: 8px 0; } #vols { width: min(340px, 92vw); display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px; } #vols label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cfc6f0; } #vols span { width: 7.5em; flex: none; } #vols input { flex: 1; accent-color: #ffd34d; } #setSheet .in { align-items: center; }
+  #hall #walLine b { display: inline; margin: 0 6px; } #hall #walLine .debt { margin-top: 2px; }
+  #cardsWrap { position: relative; }
+  /* 借金の取り立て：死神のカードからふきだし */
+  #hall #collector { position: absolute; right: -6px; bottom: 4px; width: min(220px, 58vw); margin: 0; font-size: 12px; padding: 4px 8px; z-index: 2; box-shadow: 0 4px 0 #000a; }
+  @media (max-height: 700px) { #hall #homeCards { height: min(22vh, 150px) !important; } #homeName input, #homeName .btn { padding-top: 3px; padding-bottom: 3px; } }
+  @media (max-height: 760px) { #hall #homeCards { height: min(22vh, 160px); } #hall #logo small { margin-top: 4px; } #hall { gap: 7px; } }
+  #assetGames { font-size: 13px; margin: 8px 0; text-align: left; } #assetGames > small { display: block; color: var(--dim); margin: 2px 0 4px; } .glG { border-top: 1px solid #3a2a50; padding: 3px 0; } .glG summary { cursor: pointer; } .glG small { color: var(--dim); } .glG ol { margin: 4px 0 2px; padding-left: 22px; font-size: 12px; } .glG li.up { color: #7fe08a; } .glG li.down { color: #ff6b6b; }
+  #assetPL { font-size: 13px; margin: 8px 0; } #assetPL table { width: 100%; border-collapse: collapse; margin-top: 4px; } #assetPL td { padding: 2px 4px; } #assetPL td:last-child { text-align: right; } #assetPL tr.sum td { border-top: 1px solid var(--gold); font-weight: bold; } #assetPL tr.up td:last-child { color: #7fe08a; } #assetPL tr.down td:last-child { color: #ff6b6b; } #assetPL small { color: var(--dim); }
+  #hallGo.warn { background: #6b1420; border-color: #ff6b6b; white-space: pre-line; font-size: 15px; line-height: 1.3; }
+
+  /* PC の横長の並び（html.pc・2026-12-10・本人）：ホームは左に大きなカード・右に操作。シートは広く */
+  html.pc #hall { display: grid; grid-template-columns: minmax(0, 560px) 440px; column-gap: 6vw; row-gap: 0; justify-content: center; align-content: safe center; justify-items: center; padding: 24px 32px; }
+  html.pc #hall > * { grid-column: 2; margin: 0 0 12px; }
+  html.pc #hall > #logo { grid-column: 1 / 3; grid-row: 1; font-size: 68px; margin: 0 0 28px; }
+  html.pc #hall > #cardsWrap { grid-column: 1; grid-row: 2 / span 16; align-self: center; margin: 0; }
+  html.pc #hall #homeCards { height: min(50vh, 420px, 30vw) !important; gap: 28px; }
+  html.pc #hall #walLine b { font-size: 38px; }
+  html.pc #hall #hallGo, html.pc #hall #betPctRow, html.pc #hall #modeRow, html.pc #hall #hallBtns { width: 440px; }
+  html.pc #hall #hallGo { font-size: 24px; padding: 16px 10px; }
+  html.pc #hall #feed { font-size: 16px; background: rgba(11,7,22,.92); border-radius: 6px; padding: 2px 8px; box-sizing: border-box; } /* PC：ロゴの幅に合わせ、うしろを暗くして読みやすく */
+  html.pc #hud, html.pc #foot { zoom: 1.5; }
+  html.pc #setSheet .in, html.pc #survey .in { zoom: 1.45; }
+  #svNever { display: block; margin: 8px auto 0; opacity: .7; font-size: 12px; }
+  @media (min-width: 1500px) and (min-height: 950px) { html.pc #hall { zoom: 1.3; } } /* ホームも全体を大きく（2026-12-10・本人）。小さい画面でははみ出すので大きい画面だけ */
+  html.pc #kanTop, html.pc #kanMsg, html.pc #kanBtns { zoom: 1.4; } /* 死神の館の上と下も */ /* 設定も大きく（2026-12-10・本人） */ /* めくる画面の上と下の文字も大きく（2026-12-10・本人） */
+  html.pc .sheet .in { width: min(100%, 760px); font-size: 15px; zoom: 1.3; } html.pc #kanTip .box { zoom: 1.3; } /* ほかの画面も全部大きく（2026-12-10・本人） */
+  html.pc #shopList { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; } html.pc #shopList li { min-width: 0; }
+  /* ホームの上の段：右に「？ ルール」「⚙ 設定」を横に並べ、BGM のオンオフはボタンの段に（2026-12-10・本人） */
+  #hall .helpBtn.txtBtn { width: 84px; padding: 0; font-size: 15px; white-space: nowrap; }
+  .helpBtn.fsBtn { width: auto; padding: 0 10px; font-size: 15px; white-space: nowrap; } .helpBtn.adminBtn { left: 6px; top: calc(max(6px, env(safe-area-inset-top)) + 46px); }
+  #hall .helpBtn.setBtn.txtBtn { top: max(6px, env(safe-area-inset-top)); right: 96px; }
+  #hall:not(.x) { padding-top: max(50px, calc(env(safe-area-inset-top) + 44px)); }
+  #hall #homeBgm.off { color: var(--dim); }
+  @media (max-height: 700px) { html:not(.pc) #hall { gap: 5px; } html:not(.pc) #hall #homeCards { height: min(16.5vh, 150px) !important; } }
+</style>
+</head>
+<body>
+<!-- ロード中：ちびの天使と死神がくるくる（2026-12-10・本人：前は今はない画面（めくる・ホール（上級モード））がはさまっていた）。ホールが開いたら消す（game.js の openHall） -->
+<div id="boot" aria-label="loading"><div class="ring"><img src="icons/load-angel.png" alt=""><img src="icons/load-death.png" alt=""></div><p>Loading…</p></div>
+<div id="kanLoad" class="bootL" aria-label="loading" hidden><div class="ring"><img src="icons/load-angel.png" alt=""><img src="icons/load-death.png" alt=""></div><p></p></div>
+<canvas id="cv"></canvas>
+
+<div id="home" class="screen" hidden>
+  <p class="rule" id="rule"></p>
+  <div id="best"></div>
+  <button id="start" class="btn main">めくる</button>
+  <button id="openHall" class="btn hallbtn">🎰 ホール（上級モード）</button>
+  <div id="homeBtns">
+    <button id="openRank" class="btn small">ランキング</button>
+    <button id="openModes" class="btn small">モードのちがい</button>
+  </div>
+</div>
+
+<div id="play" hidden>
+  <div id="hud">
+    <div><div class="streak" id="streak">天使 <b>0</b> 連続</div><div class="odds" id="oddsNow">ここまでの確率 1/1</div><div class="odds" id="perks"></div></div>
+    <div class="hr"><button id="quit">✕ やめる</button></div>
+  </div>
+  <div id="banner" hidden></div>
+  <div id="foot">
+    <div id="msg"></div>
+    <button id="flipAll" class="btn small" hidden>一気にめくる</button>
+    <button id="pass" class="btn small" hidden>🔄 パス</button>
+    <button id="itemBtn" class="btn small" hidden></button>
+    <div id="hostAsk" hidden><button id="hostStay" class="btn">このまま</button><button id="hostSwap" class="btn main">かえる</button></div>
+    <div id="cashout" hidden><button id="bank" class="btn">持ち帰る</button><button id="half" class="btn">半分持ち帰る</button><button id="goOn" class="btn main">まだめくる</button></div>
+  </div>
+  <div id="boon" hidden><div id="boonH"></div><ul id="boonL"></ul><button id="boonOk" class="btn main">OK</button></div>
+  <div id="toast" hidden></div>
+</div>
+
+<div id="result" class="sheet" hidden>
+  <div class="in">
+    <div class="ttl" id="rDeadT">死神を引いた…</div>
+    <div class="big" id="rBig"></div>
+    <div class="frac" id="rFrac">1/1</div>
+    <div class="pct" id="rPct"></div>
+    <div class="rtitle" id="rTitle"></div>
+    <ul id="cmp"></ul>
+    <div id="rNext"></div>
+    <div id="unlock" hidden></div>
+    <div id="rRare" hidden></div>
+    <div id="rankLine"></div>
+    <div id="plLine" style="font-size:13px;color:var(--dim);text-align:center"></div>
+    <button id="again" class="btn main">もう一回めくる</button>
+    <button id="shareVid" class="btn small" hidden style="display:block;margin:0 auto 8px">🎬 動画でシェア</button>
+    <div class="row">
+      <button id="share" class="btn small">結果をシェア</button>
+      <button id="toX" class="btn small">X にポスト</button>
+    </div>
+    <div class="row">
+      <button id="rHome" class="btn small">ホーム</button>
+      <button id="rRank" class="btn small">ランキング</button>
+    </div>
+    <a id="priv" href="privacy.html" target="_blank" rel="noopener" style="display:block;margin-top:12px;font-size:11px;color:var(--dim)">プライバシーポリシー / Privacy</a>
+  </div>
+</div>
+
+<div id="deck" class="sheet" hidden>
+  <div class="in">
+    <h2 id="deckH">カードの絵柄</h2>
+    <div id="deckNote" style="font-size:12px;color:var(--dim)"></div>
+    <div id="decks"></div>
+    <h2 id="rareH" style="margin-top:14px">レアカード</h2>
+    <div id="rareNote" style="font-size:12px;color:var(--dim);text-align:center"></div>
+    <div id="rares"></div>
+    <button id="deckClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="zukan" class="sheet" hidden>
+  <div class="in">
+    <h2 id="zukanH">確率ずかん</h2>
+    <div id="zukanNote" style="font-size:12px;color:var(--dim);text-align:center"></div>
+    <ul id="zukanList"></ul>
+    <button id="zukanClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="rank" class="sheet" hidden>
+  <div class="in">
+    <h2 id="rankH">ランキング</h2>
+    <div class="row" id="rankModes"><button id="rankModeC" class="btn small tab">チャレンジ</button><button id="rankModeH" class="btn small tab">🎰 ホール</button></div>
+    <div class="rkTabs"><button id="rankTabW" class="btn small tab on">今週</button><button id="rankTabA" class="btn small tab">全期間</button><button id="rankTabP" class="btn small tab">今週の収支</button><button id="rankTabH" class="btn small tab">さいふ</button><button id="rankTabG" class="btn small tab">今週かせいだ額</button><button id="rankTabD" class="btn small tab">借金</button><button id="rankTabS" class="btn small tab">連続</button><button id="rankTabL" class="btn small tab">運試し</button><button id="rankTabK" class="btn small tab">💀 死神の館</button></div>
+    <div id="rankSub" class="rkPills" hidden><button id="rankSubW" class="btn small">今週</button><button id="rankTabSA" class="btn small">全期間</button></div>
+    <div id="rankNote" style="font-size:12px;color:var(--dim);text-align:center"></div>
+    <div id="rankMine" class="rkMine"></div>
+    <div id="rankMsg" style="color:var(--dim)"></div>
+    <ol id="rankList"></ol>
+    <div id="rankKan" hidden></div>
+    <div id="rankName" class="nameBox rkName"></div>
+    <button id="rankClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<!-- ホーム＝ホール（2026-12-05・本人：チャレンジをやめてホールだけにした。見た目は前のホームのまま） -->
+<div id="hall" class="screen" hidden>
+  <button id="openHelp" class="helpBtn txtBtn" type="button">？ ルール</button>
+  <button id="openSet" class="helpBtn setBtn txtBtn" type="button">⚙ 設定</button>
+    <button id="openAdmin" class="helpBtn adminBtn" type="button" aria-label="管理者" title="管理者" hidden>🔒</button>
+  <button id="fsBtn" class="helpBtn fsBtn" type="button" aria-label="全画面" hidden>⛶</button>
+  <button id="updNew" class="updNew" type="button" hidden></button>
+  <div id="inapp" class="inapp" hidden><span id="inappT"></span><br><button id="inappX" type="button" class="inappL"></button><button id="inappC" type="button" class="inappC" aria-label="close">✕</button></div>
+  <div id="feed" hidden></div>
+  <h1 id="logo">メクリタイ！<small>天使か、死神か。</small></h1>
+  <button id="homeStream" class="homeStream" type="button"></button>
+  <div id="cardsWrap"><div id="homeCards"></div><div id="collector" hidden></div></div>
+  <div id="walLine"></div>
+  <button id="keyBar" type="button" hidden><span class="kbT"></span><span class="kbBar"><i></i></span><span class="kbP"></span></button>
+  <button id="incBtn" class="incBtn" type="button" hidden></button>
+  <div id="hallRes"></div>
+  <div id="fortune"></div>
+  <div id="betRow" class="row"><button id="betDn" class="btn small" aria-label="-1%">−</button><select id="betSel" class="btn small" aria-label="%"></select><button id="betUp" class="btn small" aria-label="+1%">＋</button><button id="betMore" class="btn small" aria-label="%">✎</button></div>
+  <div id="betPctRow" hidden><input id="betRange" type="range" min="1" max="100" step="1" value="10" aria-label="%"><input id="betPct" type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="%"><span>%</span></div>
+  <button id="hallGo" class="btn main">めくる</button>
+  <div id="modeRow"><button id="openLuck" class="btn hallbtn">🍀</button><button id="openKan" class="btn hallbtn">💀 死神の館</button></div>
+  <button id="rescue" class="btn small" hidden>救済</button>
+  <div id="hallBrokeNote"></div>
+  <div id="mission" hidden></div>
+  <div id="hallBtns">
+    <button id="openShop" class="btn small">お店</button>
+    <button id="homeDeck" class="btn small" type="button">🎴 着せかえ</button>
+    <button id="hallRank" class="btn small">ランキング</button>
+    <button id="openAsset" class="btn small" type="button">📈</button>
+    <button id="openLoan" class="btn small">借りる</button>
+    <button id="openQuest" class="btn small" type="button">📋</button>
+    <button id="openWork" class="btn small" type="button">🔨</button><button id="homeBgm" class="btn small" type="button">♪ BGM</button>
+  </div>
+  <div id="homeName" class="nameBox"></div>
+  <div id="walMax"></div>
+  <div id="loginBox" hidden><div id="loginT"></div><div id="loginDays"></div><div id="loginNote"></div><button id="loginOk" class="btn small">OK</button></div>
+  <div id="incFlip" hidden><div id="incH"></div><div id="incCard"></div><div id="incMsg"></div><button id="incOk" class="btn small">OK</button></div>
+  <div id="unlBox" hidden><div id="unlH"></div><div id="unlT"></div><div class="unlBtns"><button id="unlLater" class="btn small" type="button">あとで</button><button id="unlGo" class="btn small" type="button">やってみる</button></div></div>
+  <div id="hallGuide" hidden><div id="hallGuideT"></div><button id="hallGuideOk" class="btn small">OK</button></div>
+  <!-- 前のホールの部品（使わないが、game.js が書きこむので残す） -->
+  <div hidden><h2 id="hallH"></h2><div id="hallA"></div><div id="hallD"></div><div id="betAmt"></div><button id="hallModes"></button><button id="hallHome"></button><h2 id="shelfH"></h2><div id="shelfG"></div><p id="hallNote"></p></div>
+</div>
+
+<div id="setSheet" class="sheet" hidden>
+  <div class="in">
+    <h2 id="setH">設定</h2>
+    <div id="setName" class="nameBox"></div>
+    <div id="setBtns">
+      <button id="openDeck" class="btn small">カードの絵柄</button>
+      <button id="openZukan" class="btn small">確率ずかん</button>
+      <button id="snd" class="btn small">音：あり</button>
+      <button id="bgm" class="btn small">BGM：あり</button>
+      <select id="lang" class="btn small" aria-label="Language"></select>
+      <button id="setFs" class="btn small">⛶</button>
+      <button id="setA2hs" class="btn small">📲</button>
+      <button id="setXfer" class="btn small">🔑</button>
+      <button id="setUpd" class="btn small">🔄</button>
+      <button id="setSurvey" class="btn small">📝</button>
+      <button id="setLive" class="btn small">📺</button>
+    </div>
+    <div id="vols"><label><span id="volBgmL">BGM の音量</span><input id="volBgm" type="range" min="0" max="100" step="5"></label><label><span id="volSeL">効果音の音量</span><input id="volSe" type="range" min="0" max="100" step="5"></label></div>
+    <button id="setClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<!-- 全画面で遊ぶには（ホーム画面に追加）・記録の引き継ぎ（デストロイ碁と同じ・2026-12-06・本人） -->
+<div id="a2hs" class="sheet" hidden>
+  <div class="in">
+    <h2 id="a2hsH"></h2>
+    <ol id="a2hsSteps" class="guide"></ol>
+    <p id="a2hsNote" class="note"></p>
+    <button id="a2hsXfer" class="btn small"></button>
+    <button id="a2hsClose" class="btn small">とじる</button>
+  </div>
+</div>
+<div id="xfer" class="sheet" hidden>
+  <div class="in">
+    <h2 id="xferH"></h2>
+    <p id="xferLead" class="note"></p>
+    <div id="xferBox"></div>
+    <h3 id="xferUseH"></h3>
+    <div class="row"><input id="xferIn" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="xferUse" class="btn small"></button></div>
+    <p id="xferMsg" class="note"></p>
+    <button id="xferClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="shop" class="sheet" hidden>
+  <div class="in">
+    <h2 id="shopH">お店</h2>
+    <div id="shopWal"></div>
+    <div class="row"><button id="shopTab_shelf" class="btn small tab on">祭壇</button><button id="shopTab_deck" class="btn small tab">絵柄</button><button id="shopTab_back" class="btn small tab">カードの裏</button><button id="shopTab_bg" class="btn small tab">背景</button></div>
+    <ul id="shopList"></ul>
+    <button id="shopClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+
+<div id="asset" class="sheet" hidden>
+  <div class="in">
+    <h2 id="assetH">資産の推移</h2>
+    <div id="assetNow" style="text-align:center"></div>
+    <canvas id="assetChart"></canvas>
+    <div id="assetSpanRow" class="spanRow"><span id="assetSpanL"></span><select id="assetSpan" class="btn small" aria-label="span"></select><input id="assetSpanR" type="range" min="2" max="500" step="1" aria-label="span"></div>
+    <div id="assetPL"></div>
+    <div id="assetGames"></div>
+    <p id="assetNote" class="rule" style="white-space:pre-line"></p>
+    <button id="assetClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="loan" class="sheet" hidden>
+  <div class="in">
+    <h2 id="loanH">借金</h2>
+    <div id="loanWal" style="text-align:center"></div>
+    <div id="loanBorrowL" class="mktL">借りる</div><div id="loanBorrowN" style="font-size:12px;color:var(--dim);text-align:center"></div><div id="loanBorrow"><div id="loanPctRow" class="row"><button id="loanDn" class="btn small" aria-label="-1%">−</button><select id="loanSel" class="btn small" aria-label="%"></select><button id="loanUp" class="btn small" aria-label="+1%">＋</button></div><input id="loanRange" type="range" min="1" max="100" step="1" value="10" aria-label="%"><div id="loanAmt"></div><button id="loanGo" class="btn main"></button></div>
+    <div id="loanRepayL" class="mktL">返す</div><div id="loanRepayN" style="font-size:12px;color:var(--dim);text-align:center"></div><div id="loanRepay" class="row"></div>
+    <p id="loanRule" class="rule"></p>
+    <button id="bankrupt" class="btn small">自己破産する</button>
+    <button id="bkCancel" class="btn small" hidden>やめる</button>
+    <button id="loanClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="survey" class="sheet" hidden>
+  <div class="in">
+    <h2 id="svH"></h2>
+    <div id="svQs"></div>
+    <p id="svQ4" class="svq"></p>
+    <textarea id="svText" maxlength="100" rows="3"></textarea>
+    <p id="svNote" class="rule"></p>
+    <p id="svMsg"></p>
+    <div class="row"><button id="svSend" class="btn small main"></button><button id="svSkip" class="btn small"></button></div>
+    <button id="svNever" class="btn small ghost" hidden></button>
+  </div>
+</div>
+<div id="luck" class="sheet" hidden>
+  <div class="in">
+    <h2 id="luckH"></h2>
+    <p id="luckRes"></p>
+    <p id="luckGot"></p>
+    <p id="luckMame"></p>
+    <p id="luckNote" class="rule"></p>
+    <div class="row"><button id="luckShare" class="btn small"></button><button id="luckX" class="btn small"></button><button id="luckRank" class="btn small"></button></div>
+    <button id="luckClose" class="btn small">OK</button>
+  </div>
+</div>
+<div id="hwin" class="sheet" hidden>
+  <div class="in">
+    <h2 id="hwH"></h2>
+    <img id="hwPic" alt="">
+    <p id="hwRes"></p>
+    <p id="hwMame"></p>
+    <p id="hwNote" class="rule"></p>
+    <div class="row"><button id="hwShare" class="btn small"></button><button id="hwX" class="btn small"></button></div>
+    <button id="hwClose" class="btn small">OK</button>
+  </div>
+</div>
+<div id="quest" class="sheet" hidden>
+  <div class="in">
+    <h2 id="questH"></h2>
+    <div id="questTabs" class="kanTabs"></div>
+    <div id="questList"></div>
+    <p id="questAll"></p>
+    <p id="questNote" class="rule"></p>
+    <button id="questClose" class="btn small">とじる</button>
+  </div>
+</div>
+<div id="modes" class="sheet" hidden>
+  <div class="in">
+    <h2 id="modesH">モードのちがい</h2>
+    <div id="howBox"><h3 id="howCH"></h3><p id="howC" class="rule"></p><h3 id="howHH"></h3><p id="howHl" class="rule"></p><h3 id="howTH"></h3></div>
+    <table id="modesT"></table>
+    <button id="modesClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="admin" class="sheet" hidden>
+  <div class="in">
+    <h2 id="adminH">胴元のもうけ</h2>
+    <h3 id="adminLocalH" class="mktL">この端末</h3>
+    <pre id="adminLocal" class="adm"></pre>
+    <h3 id="adminAllH" class="mktL">みんな</h3>
+    <pre id="adminAll" class="adm"></pre>
+    <button id="adminEnd" class="btn small" hidden>エンディングを見る（テスト用）</button>
+    <button id="adminGift" class="btn small" hidden>＋1 万ゴールド（テスト用）</button>
+    <button id="adminUnblack" class="btn small" hidden>破産状態を解除</button>
+    <button id="adminNoDebt" class="btn small" hidden>借金を消す（破産しない）</button>
+    <button id="adminR5" class="btn small" hidden>死神の館：部屋 5 つ</button>
+    <button id="adminFour" class="btn small" hidden>死神の館：4 人も人と</button>
+    <button id="adminClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="kanIn" class="sheet" hidden>
+  <button id="kanInHelp" class="kanQ" type="button" aria-label="rule">？</button>
+  <div class="in">
+    <h2 id="kanInH">💀 死神の館</h2>
+    <div id="kanTabs" class="kanTabs"></div>
+    <div id="kanRtBox" hidden></div>
+    <div id="kanSub" style="color:var(--dim);font-size:13px"></div>
+    <div id="kanTut" hidden><p id="kanTutP"></p><button id="kanTutGo" class="btn main"></button><button id="kanTutSkip" class="btn small"></button></div>
+    <div id="kanReal">
+    <div id="kanWal"></div>
+    <div id="kanMode"></div>
+    <button id="kanCpu" class="btn small"></button>
+    <p id="kanDuNote" hidden></p>
+    <div id="kanBringL" class="mktL"></div>
+    <div id="kanRooms"></div>
+    <div id="kanInNote"></div>
+    <button id="kanTutAgain" class="btn small"></button>
+    <button id="kanFrBtn" class="btn"></button>
+    <button id="kanSpBtn" class="btn"></button>
+    <button id="kanRtBtn" class="btn"></button>
+    <button id="kanLvBtn" class="btn"></button>
+    </div>
+    <p id="kanRule" class="rule"></p>
+    <button id="kanInClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="kan" hidden>
+  <div id="kanTop"><button id="kanX" type="button" aria-label="stand">✕</button><span id="kanCoins"></span><span class="sp"></span><span id="kanTm" hidden></span><div id="kanTmBar" hidden><i></i></div><span id="kanRateTop"></span><button id="kanRs" type="button" aria-label="resign" hidden>🏳</button><button id="kanSpBetB" type="button" hidden>🎲</button><button id="kanHelp" class="kanQ in" type="button" aria-label="rule">？</button></div>
+  <div id="kanMyBet" hidden></div>
+  <button id="kanLogB" type="button" hidden>📜</button>
+  <canvas id="kcv"></canvas>
+  <div id="kanMsg"></div>
+  <div id="kanBtns"></div>
+</div>
+
+<div id="kanLive" class="sheet" hidden>
+  <div class="in">
+    <h2 id="kanLiveH"></h2>
+    <p id="kanLiveP" class="rule"></p>
+    <input id="kanLiveUrl" class="frIn" readonly>
+    <button id="kanLiveCopy" class="btn"></button>
+    <div id="kanLiveSt"></div>
+    <button id="kanLiveOn" class="btn main"></button>
+    <p id="kanLiveMirP" class="rule"></p>
+    <button id="kanLiveMir" class="btn"></button>
+    <button id="kanLiveClose" class="btn small"></button>
+  </div>
+</div>
+
+<video id="mirV" autoplay muted playsinline hidden></video><div id="mirBadge" hidden></div>
+<div id="kanTip" hidden><div class="box"><div id="kanTipT"></div><button id="kanTipOk" class="btn main">OK</button></div></div>
+
+<div id="kanFr" class="sheet" hidden>
+  <div class="in">
+    <h2 id="kanFrH"></h2>
+    <div id="kanFrTabs" class="kanTabs" hidden></div>
+    <div id="kanFrMenu">
+      <div class="frBox"><div class="mktL" id="kanFrNameL"></div>
+      <input id="kanFrName" class="frIn" maxlength="12"></div>
+      <div class="frBox"><div class="mktL" id="kanFrMakeL"></div>
+      <div class="amt" hidden><input id="kanFrAmt" class="frIn" type="number" min="0" step="1" inputmode="numeric"><span>G</span></div>
+      <div id="kanFrDuelW"><span id="kanFrDuelL"></span><div id="kanFrModes"></div></div>
+      <button id="kanFrMake" class="btn main"></button></div>
+      <div class="frBox"><div class="mktL" id="kanFrJoinL"></div>
+      <input id="kanFrCode" class="frIn code" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="0000">
+      <button id="kanFrJoin" class="btn"></button></div>
+    </div>
+    <div id="kanFrLobby" hidden>
+      <div id="kanFrCodeBig"></div>
+      <div id="kanFrInfo"></div>
+      <div id="kanFrSeats"></div>
+      <button id="kanFrStart" class="btn main"></button>
+    </div>
+    <div id="kanSp" hidden>
+      <p id="kanSpNote"></p>
+      <div id="kanSpList"></div>
+      <div id="kanSpBet" hidden>
+        <div class="mktL" id="kanSpBetH"></div>
+        <details id="kanSpHow"><summary></summary><div></div></details>
+        <div id="kanSpCd" hidden></div>
+        <div id="kanSpSeats"></div>
+        <div class="mktL" id="kanSpAmtL"></div>
+        <div class="amt"><input id="kanSpAmt" class="frIn" type="number" min="1" step="1" inputmode="numeric"><span>G</span><button id="kanSpMax" class="btn small" type="button">MAX</button></div>
+        <input id="kanSpRange" type="range" min="1" max="100" step="1" value="10" aria-label="amount">
+        <button id="kanSpGo" class="btn main"></button>
+      </div>
+    </div>
+    <div id="kanFrMsg"></div>
+    <button id="kanFrClose" class="btn small"></button>
+  </div>
+</div>
+
+<div id="kanLog" class="sheet" hidden>
+  <div class="in">
+    <h2 id="kanLogH">📜</h2>
+    <div id="kanLogBody"></div>
+    <button id="kanLogClose" class="btn" type="button"></button>
+  </div>
+</div>
+<div id="kanHow" class="sheet" hidden>
+  <div class="in">
+    <h2 id="kanHowH">💀 死神の館</h2>
+    <p id="kanHowR" class="rule"></p>
+    <button id="kanHowClose" class="btn small">とじる</button>
+  </div>
+</div>
+
+<div id="autoMsg" hidden></div>
+<script>(function(){var l='';try{l=localStorage.getItem('mekuritai-lang')||''}catch(e){}if(!/^(ja|en|ko|zh|tw)$/.test(l)){var a=navigator.languages||[navigator.language];l='en';for(var i=0;i<a.length;i++){var s=String(a[i]).toLowerCase();if(s.indexOf('ja')==0){l='ja';break}if(s.indexOf('ko')==0){l='ko';break}if(s.indexOf('zh')==0){l=/hant|tw|hk|mo/.test(s)?'tw':'zh';break}if(s.indexOf('en')==0){l='en';break}}}document.write('<script src="lang.'+l+'.js?v=20261223075813"><\/script>')})()</script>
+<script src="logic.js?v=20261223075813"></script>
+<script src="hallsrv.js?v=20261223075813"></script>
+<script src="kansrv.js?v=20261223075813"></script>
+<script src="fx.js?v=20261223075813"></script>
+<div id="ending" hidden><div class="eLight"></div><div class="eGate"><div class="eDoor l"></div><div class="eDoor r"></div></div><div class="eBox"><div class="eKey">🗝️</div><h2 id="endH"></h2><p id="endT"></p><button id="endOk" class="btn">OK</button></div></div>
+<script src="game.js?v=20261223075813"></script>
+<script src="kan.js?v=20261223075813"></script>
+<script src="work.js?v=20261223075813"></script>
+<script src="promo.js?v=20261223075813"></script>
+</body>
+</html>
